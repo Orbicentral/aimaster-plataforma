@@ -18,3 +18,16 @@ export async function trocarInscricao(formData) {
   revalidatePath('/admin');
   redirect('/admin?ok=inscricao');
 }
+
+export async function trocarAplicacao(formData) {
+  const supabase = await createClient();
+  await supabase.rpc('am_admin_aplicacao_aberta', { p_aberta: formData.get('aberta') === 'true' });
+  revalidatePath('/admin');
+  redirect('/admin?ok=aplicacao#aplicacoes');
+}
+
+export async function statusAplicacao(formData) {
+  const supabase = await createClient();
+  await supabase.rpc('am_admin_aplicacao_status', { p_id: formData.get('id'), p_status: formData.get('status') });
+  revalidatePath('/admin');
+}
