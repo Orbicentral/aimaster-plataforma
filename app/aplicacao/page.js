@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import Selo from '@/components/Selo';
 import Icon from '@/components/Icon';
 import AplicacaoForm from '@/components/AplicacaoForm';
+import { AvisoCookies } from '@/components/Rastreio';
 import { SUPABASE_URL, SUPABASE_KEY } from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +41,7 @@ export default async function Aplicacao({ searchParams }) {
           </div>
         )}
         <p className="muted" style={{ margin: 0, textAlign: 'center', fontSize: 12.5 }}>Orbi · Porto Alegre</p>
+        <AvisoCookies />
       </div>
     </div>
   );
