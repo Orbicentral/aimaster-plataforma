@@ -38,8 +38,9 @@ export default async function Admin({ searchParams }) {
           <span className="kicker" style={{ fontSize: 10, color: 'var(--pink-soft)', display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ width: 8, height: 8, borderRadius: 999, background: aberta ? '#3FCF8E' : '#FF5AA8' }} />Inscrições {aberta ? 'abertas' : 'fechadas'}
           </span>
-          <span className="mono" style={{ fontSize: 17, wordBreak: 'break-all' }}>aimaster.orbi.design/primeiro-acesso</span>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'rgba(250,250,247,.75)' }}>{aberta ? 'Quem abrir esse link cria a conta e já entra na turma. Feche quando todos tiverem entrado.' : 'Só os e-mails liberados ao lado conseguem criar conta.'}</p>
+          <span className="mono" style={{ fontSize: 26, fontWeight: 600, letterSpacing: '.06em' }}>AIMASTER4</span>
+          <span className="mono" style={{ fontSize: 14, wordBreak: 'break-all', color: 'rgba(250,250,247,.8)' }}>aimaster.orbi.design/primeiro-acesso?turma=AIMASTER4</span>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'rgba(250,250,247,.75)' }}>{aberta ? 'Código da turma #4. O link já abre com ele preenchido: a pessoa cria a senha e entra na turma. Feche quando todos tiverem entrado.' : 'Só os e-mails liberados ao lado conseguem criar conta.'}</p>
           <form action={trocarInscricao} style={{ marginTop: 'auto' }}>
             <input type="hidden" name="aberta" value={aberta ? 'false' : 'true'} />
             <button className={aberta ? 'btn btn-ghost-dark glass-dark' : 'btn btn-primary'} type="submit">{aberta ? 'Fechar inscrições' : 'Abrir inscrições'}</button>

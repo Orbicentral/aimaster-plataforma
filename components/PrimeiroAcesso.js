@@ -5,9 +5,9 @@ import Link from 'next/link';
 import Icon from './Icon';
 import { createClient } from '@/lib/supabase/client';
 
-export default function PrimeiroAcesso() {
+export default function PrimeiroAcesso({ turma = 'AIMASTER4' }) {
   const router = useRouter();
-  const [f, setF] = useState({ nome: '', email: '', senha: '' });
+  const [f, setF] = useState({ nome: '', email: '', senha: '', turma });
   const [msg, setMsg] = useState(null);
   const [enviado, setEnviado] = useState('');
   const [ver, setVer] = useState(false);
@@ -21,10 +21,10 @@ export default function PrimeiroAcesso() {
     setCarregando(true);
     const supabase = createClient();
     const email = f.email.trim().toLowerCase();
-    const { data: entrou } = await supabase.rpc('am_entrar_turma', { p_email: email, p_nome: f.nome });
+    const { data: entrou } = await supabase.rpc('am_entrar_turma', { p_email: email, p_nome: f.nome, p_turma: f.turma.trim().toUpperCase() });
     let ok = !!entrou;
     if (!ok) { const { data } = await supabase.rpc('am_email_convidado', { e: email }); ok = !!data; }
-    if (!ok) { setMsg(['err', 'As inscrições da turma estão fechadas. Fale com o Edu no grupo do WhatsApp.']); setCarregando(false); return; }
+    if (!ok) { setMsg(['err', 'Código da turma não confere ou as inscrições estão fechadas. Confira o código no grupo do WhatsApp.']); setCarregando(false); return; }
     const { data, error } = await supabase.auth.signUp({ email, password: f.senha, options: { data: { nome: f.nome.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback` } });
     if (data?.session) { router.replace('/?bemvindo=1'); router.refresh(); return; }
     // a conta da turma já nasce confirmada: entra direto com a senha
@@ -56,6 +56,12 @@ export default function PrimeiroAcesso() {
         <h2 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-.01em' }}>Crie seu acesso</h2>
         <p className="muted" style={{ margin: 0, fontSize: 15 }}>Leva menos de um minuto. Depois é só entrar com e-mail e senha.</p>
       </div>
+      <label className="field">Código da turma
+        <span className="input-wrap"><span className="lead"><Icon name="users" size={18} /></span><input className="input" required autoCapitalize="characters" value={f.turma} onChange={(e) => setF({ ...f, turma: e.target.value.toUpperCase() })} placeholder="Ex.: AIMASTER4" style={{ fontFamily: 'var(--mono, ui-monospace, monospace)', letterSpacing: '.06em', fontWeight: 600, paddingRight: 48 }} />
+          {f.turma.trim().toUpperCase() === turma ? <span aria-label="Código aplicado" style={{ position: 'absolute', right: 14, color: '#0f9d58', display: 'flex' }}><Icon name="check" size={18} stroke={2} /></span> : null}
+        </span>
+        <span className="muted" style={{ fontSize: 12.5, fontWeight: 400 }}>Já vem preenchido. É o código que identifica a sua turma.</span>
+      </label>
       <label className="field">Seu nome
         <span className="input-wrap"><span className="lead"><Icon name="user" size={18} /></span><input className="input" required autoComplete="name" value={f.nome} onChange={set('nome')} placeholder="Como quer ser chamado" /></span>
       </label>
