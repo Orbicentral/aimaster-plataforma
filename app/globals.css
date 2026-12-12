@@ -150,3 +150,10 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
   body { background: #fff; }
   .no-print { display: none !important; }
 }
+
+@media (max-width: 760px) {
+  .auth-hero { min-height: 0 !important; padding: 22px 24px !important; margin: 12px 12px 0 !important; border-radius: 24px !important; gap: 0 !important; }
+  .auth-hero-body, .auth-steps { display: none !important; }
+  .auth-form { padding: 16px 12px 32px !important; align-items: flex-start !important; }
+  .auth-card { padding: 26px 22px !important; }
+}

@@ -8,6 +8,8 @@ export async function GET(request) {
   const code = searchParams.get('code');
   const tokenHash = searchParams.get('token_hash');
   const type = searchParams.get('type');
+  const nextRaw = searchParams.get('next') || '';
+  const next = type === 'recovery' ? '/nova-senha' : (/^\/[a-z0-9\-\/]*$/i.test(nextRaw) && !nextRaw.startsWith('//') ? nextRaw : '');
   const supabase = await createClient();
   let error = null;
   if (tokenHash && TIPOS.has(type)) {
@@ -22,5 +24,5 @@ export async function GET(request) {
     if (user) return NextResponse.redirect(`${origin}/`);
     return NextResponse.redirect(`${origin}/login?aviso=link`);
   }
-  return NextResponse.redirect(`${origin}/?bemvindo=1`);
+  return NextResponse.redirect(next ? `${origin}${next}` : `${origin}/?bemvindo=1`);
 }
