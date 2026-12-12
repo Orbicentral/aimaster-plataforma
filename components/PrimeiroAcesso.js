@@ -26,14 +26,13 @@ export default function PrimeiroAcesso() {
     if (!ok) { const { data } = await supabase.rpc('am_email_convidado', { e: email }); ok = !!data; }
     if (!ok) { setMsg(['err', 'As inscrições da turma estão fechadas. Fale com o Edu no grupo do WhatsApp.']); setCarregando(false); return; }
     const { data, error } = await supabase.auth.signUp({ email, password: f.senha, options: { data: { nome: f.nome.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback` } });
-    if (error) {
-      setMsg(['err', /registered|exists/i.test(error.message) ? 'Você já tem conta com esse e-mail. Entre com sua senha.' : /rate|limit/i.test(error.message) ? 'Muitas tentativas seguidas. Espere um minuto e tente de novo.' : 'Não foi possível criar sua conta agora. Tente de novo em instantes.']);
-      setCarregando(false); return;
-    }
-    if (data.session) { router.replace('/?bemvindo=1'); router.refresh(); return; }
-    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-      setMsg(['err', 'Você já tem conta com esse e-mail. Entre com sua senha.']); setCarregando(false); return;
-    }
+    if (data?.session) { router.replace('/?bemvindo=1'); router.refresh(); return; }
+    // a conta da turma já nasce confirmada: entra direto com a senha
+    const { error: loginErr } = await supabase.auth.signInWithPassword({ email, password: f.senha });
+    if (!loginErr) { router.replace('/?bemvindo=1'); router.refresh(); return; }
+    if (error && /registered|exists/i.test(error.message)) { setMsg(['err', 'Você já tem conta com esse e-mail. Entre com sua senha.']); setCarregando(false); return; }
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { setMsg(['err', 'Você já tem conta com esse e-mail. Entre com sua senha.']); setCarregando(false); return; }
+    if (error) { setMsg(['err', /rate|limit/i.test(error.message) ? 'Muitas tentativas seguidas. Espere um minuto e tente de novo.' : 'Não foi possível criar sua conta agora. Tente de novo em instantes.']); setCarregando(false); return; }
     setEnviado(email);
     setCarregando(false);
   }

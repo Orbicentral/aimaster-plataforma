@@ -14,10 +14,16 @@ export default async function Admin({ searchParams }) {
   const sp = await searchParams;
   const { supabase, aluno } = await exigirAluno();
   if (aluno.papel !== 'admin') redirect('/');
-  const [{ data: alunos }, { data: aberta }] = await Promise.all([
+  const [{ data: alunos }, { data: aberta }, { data: nps }] = await Promise.all([
     supabase.rpc('am_admin_alunos'),
+    supabase.rpc('am_admin_nps'),
     supabase.rpc('am_admin_inscricao', { p_aberta: null }),
   ]);
+  const porAula = [1, 2, 3, 4].map((n) => {
+    const r = (nps || []).filter((x) => x.aula === n);
+    const prom = r.filter((x) => x.nota >= 9).length, det = r.filter((x) => x.nota <= 6).length;
+    return { n, r, media: r.length ? (r.reduce((a, x) => a + x.nota, 0) / r.length).toFixed(1) : null, nps: r.length ? Math.round(((prom - det) / r.length) * 100) : null };
+  }).filter((a) => a.r.length);
   const lista = alunos || [];
   const ativos = lista.filter((a) => a.tem_conta).length;
   const msg = sp?.erro ? MSG[sp.erro] : sp?.ok ? (MSG[sp.ok] || ['ok', `${sp.ok} aluno(s) liberado(s).`]) : null;
@@ -51,6 +57,32 @@ export default async function Admin({ searchParams }) {
           </div>
         </section>
       </div>
+
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+          <h2 className="section-title">Avaliações (NPS)</h2>
+          <span className="muted" style={{ fontSize: 13 }}>Link para a turma: aimaster.orbi.design/nps/1, /nps/2…</span>
+        </div>
+        {porAula.length ? porAula.map((a) => (
+          <div key={a.n} className="card" style={{ borderRadius: 24, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', gap: 28, alignItems: 'baseline', flexWrap: 'wrap' }}>
+              <span className="kicker pink">Aula {String(a.n).padStart(2, '0')}</span>
+              <span><strong className="serif" style={{ fontSize: 34 }}>{a.nps}</strong> <span className="muted">NPS</span></span>
+              <span><strong className="serif" style={{ fontSize: 34 }}>{a.media}</strong> <span className="muted">média</span></span>
+              <span><strong className="serif" style={{ fontSize: 34 }}>{a.r.length}</strong> <span className="muted">respostas</span></span>
+            </div>
+            {a.r.map((x, i) => (
+              <div key={i} style={{ display: 'flex', gap: 14, alignItems: 'flex-start', paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+                <span className="tile" style={{ width: 38, height: 38, borderRadius: 12, fontWeight: 700, background: x.nota >= 9 ? 'rgba(63,207,142,.15)' : x.nota >= 7 ? 'rgba(255,200,92,.22)' : 'rgba(203,2,105,.1)', color: x.nota >= 9 ? '#0d6b43' : x.nota >= 7 ? '#8A5A00' : '#9b0050' }}>{x.nota}</span>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <strong style={{ fontSize: 14 }}>{x.nome || 'Anônimo'}</strong>
+                  <span className="muted" style={{ fontSize: 14, lineHeight: 1.5 }}>{x.comentario || 'Sem comentário.'}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        )) : <p className="muted">Nenhuma avaliação ainda.</p>}
+      </section>
 
       <section className="card" style={{ borderRadius: 24, padding: '10px 24px' }}>
         {lista.length ? lista.map((a) => (
