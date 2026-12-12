@@ -44,10 +44,10 @@ export default function LoginForm({ aviso }) {
           <input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" /></span>
       </label>
       {modo === 'senha' ? (
-        <label className="field"><span style={{ display: 'flex', justifyContent: 'space-between' }}>Senha<button type="button" onClick={() => { setModo('recuperar'); setMsg(null); }} style={{ border: 0, background: 'none', padding: 0, color: '#CB0269', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>Esqueci minha senha</button></span>
+        <div className="field"><span style={{ display: 'flex', justifyContent: 'space-between' }}><label htmlFor="senha" style={{ cursor: 'pointer' }}>Senha</label><button type="button" onClick={() => { setModo('recuperar'); setMsg(null); }} style={{ border: 0, background: 'none', padding: 0, color: '#CB0269', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>Esqueci minha senha</button></span>
           <span className="input-wrap"><span className="lead"><Icon name="key" size={18} /></span>
-            <input className="input" type="password" autoComplete="current-password" required value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Sua senha" /></span>
-        </label>
+            <input id="senha" className="input" type="password" autoComplete="current-password" required value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Sua senha" /></span>
+        </div>
       ) : null}
       {msg ? <div className={`alert alert-${msg[0]}`} role="status">{msg[1]}</div> : null}
       <button className="btn btn-primary btn-lg" type="submit" disabled={carregando}>
