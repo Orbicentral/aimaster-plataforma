@@ -26,8 +26,8 @@ export default function Player({ videoId, status, meetUrl, inicio }) {
     return (
       <div className="navy" style={frame}>
         <iframe
-          key={start}
-          src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&modestbranding=1&start=${start}`}
+          key={videoId.startsWith('drive:') ? 'drive' : start}
+          src={videoId.startsWith('drive:') ? `https://drive.google.com/file/d/${encodeURIComponent(videoId.slice(6))}/preview` : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&modestbranding=1&start=${start}`}
           title="Gravação da aula"
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen

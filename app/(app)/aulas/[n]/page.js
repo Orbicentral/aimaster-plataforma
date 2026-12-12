@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { transcricaoArquivo } from '@/lib/transcricoes';
 import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
 import AulaTabs from '@/components/AulaTabs';
@@ -61,6 +62,10 @@ export default async function AulaPage({ params }) {
     supabase.from('am_anotacoes').select('texto').eq('aula', num).maybeSingle(),
     supabase.from('am_entregas').select('id').eq('aula', num).limit(1),
   ]);
+  let transcricao = conteudo?.transcricao || null;
+  if (!transcricao) {
+    transcricao = await transcricaoArquivo(num);
+  }
   const capitulos = conteudo?.capitulos || [];
   const entregue = (entrega || []).length > 0;
 
@@ -82,7 +87,7 @@ export default async function AulaPage({ params }) {
           <AulaTabs
             aula={aula.numero}
             resumo={resumo?.conteudo || null}
-            transcricao={conteudo?.transcricao || null}
+            transcricao={transcricao}
             tarefa={tarefa}
             materiais={materiais || []}
             entregue={entregue}
