@@ -1,8 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
 import Icon from './Icon';
-import { SUPABASE_URL, SUPABASE_KEY } from '@/lib/config';
 
 function mascara(v) {
   let d = v.replace(/\D/g, '');
@@ -34,10 +32,12 @@ export default function AplicacaoForm({ origem }) {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) return setErro('Confira o e-mail.');
     if (f.empresario === null) return setErro('Marque se você é empresário(a) ou não.');
     setEstado('enviando');
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
-    const { error } = await supabase.rpc('am_aplicar', {
-      p_nome: f.nome, p_whatsapp: `55${zap}`, p_email: f.email, p_empresario: f.empresario, p_origem: origem,
-    });
+    let error = null;
+    try {
+      const r = await fetch('/api/aplicacao', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome: f.nome, whatsapp: `55${zap}`, email: f.email, empresario: f.empresario, origem }) });
+      if (!r.ok) error = { message: (await r.json().catch(() => ({}))).erro || 'falha' };
+    } catch (e) { error = { message: 'rede' }; }
     if (error) {
       setEstado('form');
       setErro(/fechadas/.test(error.message) ? 'As aplicações acabaram de fechar. Obrigado pelo interesse!' : 'Não conseguimos enviar agora. Tente de novo em instantes.');

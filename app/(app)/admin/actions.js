@@ -31,3 +31,13 @@ export async function statusAplicacao(formData) {
   await supabase.rpc('am_admin_aplicacao_status', { p_id: formData.get('id'), p_status: formData.get('status') });
   revalidatePath('/admin');
 }
+
+export async function reenviarCrm() {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('am_admin_aplicacao_aberta', { p_aberta: null }); // só admin passa
+  if (error) redirect('/');
+  const { sincronizarCrm } = await import('@/lib/crm');
+  const r = await sincronizarCrm({ limite: 100 });
+  revalidatePath('/admin');
+  redirect(`/admin?ok=crm&n=${(r.enviado || 0) + (r.duplicado || 0)}&e=${(r.erro || 0) + (r.pendente || 0)}#aplicacoes`);
+}
