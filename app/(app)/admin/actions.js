@@ -12,16 +12,9 @@ export async function adicionarAluno(formData) {
   redirect(`/admin?ok=${emails.length}`);
 }
 
-export async function removerAluno(formData) {
+export async function trocarInscricao(formData) {
   const supabase = await createClient();
-  await supabase.rpc('am_admin_remover_aluno', { p_email: String(formData.get('email') || '') });
+  await supabase.rpc('am_admin_inscricao', { p_aberta: formData.get('aberta') === 'true' });
   revalidatePath('/admin');
-  redirect('/admin?ok=removido');
-}
-
-export async function trocarCodigo(formData) {
-  const supabase = await createClient();
-  await supabase.rpc('am_admin_codigo', { p_novo: String(formData.get('codigo') || '') });
-  revalidatePath('/admin');
-  redirect('/admin?ok=codigo');
+  redirect('/admin?ok=inscricao');
 }

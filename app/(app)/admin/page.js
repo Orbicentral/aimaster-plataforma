@@ -3,20 +3,20 @@ import Icon from '@/components/Icon';
 import TopBar from '@/components/TopBar';
 import { exigirAluno } from '@/lib/data';
 import { dataCurta } from '@/lib/format';
-import { adicionarAluno, removerAluno, trocarCodigo } from './actions';
+import { adicionarAluno, trocarInscricao } from './actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Alunos' };
 
-const MSG = { email: ['err', 'Nenhum e-mail válido.'], removido: ['ok', 'Aluno removido.'], codigo: ['ok', 'Código atualizado.'] };
+const MSG = { email: ['err', 'Nenhum e-mail válido.'], inscricao: ['ok', 'Inscrições atualizadas.'] };
 
 export default async function Admin({ searchParams }) {
   const sp = await searchParams;
   const { supabase, aluno } = await exigirAluno();
   if (aluno.papel !== 'admin') redirect('/');
-  const [{ data: alunos }, { data: codigo }] = await Promise.all([
+  const [{ data: alunos }, { data: aberta }] = await Promise.all([
     supabase.rpc('am_admin_alunos'),
-    supabase.rpc('am_admin_codigo', { p_novo: null }),
+    supabase.rpc('am_admin_inscricao', { p_aberta: null }),
   ]);
   const lista = alunos || [];
   const ativos = lista.filter((a) => a.tem_conta).length;
@@ -29,12 +29,14 @@ export default async function Admin({ searchParams }) {
 
       <div className="row" style={{ alignItems: 'stretch' }}>
         <section className="navy" style={{ flex: '1 1 320px', borderRadius: 26, padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <span className="kicker" style={{ fontSize: 10, color: 'var(--pink-soft)' }}>Código da turma</span>
-          <span className="mono" style={{ fontSize: 34, letterSpacing: '.08em' }}>{codigo || '—'}</span>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'rgba(250,250,247,.75)' }}>Mande no grupo junto com o link <strong>aimaster.orbi.design/primeiro-acesso</strong>. Quem tiver o código cria a própria conta.</p>
-          <form action={trocarCodigo} style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
-            <input className="input" name="codigo" minLength={4} maxLength={24} placeholder="Novo código" style={{ height: 44, background: 'rgba(255,255,255,.12)', color: '#fff', borderColor: 'rgba(255,255,255,.2)' }} />
-            <button className="btn btn-primary" type="submit" style={{ height: 44 }}>Trocar</button>
+          <span className="kicker" style={{ fontSize: 10, color: 'var(--pink-soft)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 8, height: 8, borderRadius: 999, background: aberta ? '#3FCF8E' : '#FF5AA8' }} />Inscrições {aberta ? 'abertas' : 'fechadas'}
+          </span>
+          <span className="mono" style={{ fontSize: 17, wordBreak: 'break-all' }}>aimaster.orbi.design/primeiro-acesso</span>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'rgba(250,250,247,.75)' }}>{aberta ? 'Quem abrir esse link cria a conta e já entra na turma. Feche quando todos tiverem entrado.' : 'Só os e-mails liberados ao lado conseguem criar conta.'}</p>
+          <form action={trocarInscricao} style={{ marginTop: 'auto' }}>
+            <input type="hidden" name="aberta" value={aberta ? 'false' : 'true'} />
+            <button className={aberta ? 'btn btn-ghost-dark glass-dark' : 'btn btn-primary'} type="submit">{aberta ? 'Fechar inscrições' : 'Abrir inscrições'}</button>
           </form>
         </section>
         <section className="glass" style={{ flex: '1 1 320px', borderRadius: 26, padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -63,12 +65,7 @@ export default async function Admin({ searchParams }) {
             </span>
             <span className="muted" style={{ fontSize: 12.5, minWidth: 90 }}>{a.entregas} entrega{a.entregas == 1 ? '' : 's'}</span>
             <span className="muted" style={{ fontSize: 12.5, minWidth: 80 }}>{dataCurta(a.criado_em)}</span>
-            {a.papel !== 'admin' ? (
-              <form action={removerAluno}>
-                <input type="hidden" name="email" value={a.email} />
-                <button type="submit" className="icon-btn" aria-label={`Remover ${a.email}`} style={{ background: 'rgba(203,2,105,.06)', color: '#9b0050', width: 36, height: 36 }}><Icon name="trash" size={16} /></button>
-              </form>
-            ) : <span style={{ width: 36 }} />}
+            
           </div>
         )) : <p className="muted" style={{ padding: '20px 0' }}>Nenhum aluno ainda.</p>}
       </section>

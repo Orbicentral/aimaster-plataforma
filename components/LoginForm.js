@@ -5,12 +5,12 @@ import Link from 'next/link';
 import Icon from './Icon';
 import { createClient } from '@/lib/supabase/client';
 
-export default function LoginForm() {
+export default function LoginForm({ aviso }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [modo, setModo] = useState('senha');
-  const [msg, setMsg] = useState(null);
+  const [msg, setMsg] = useState(aviso ? ['err', aviso] : null);
   const [carregando, setCarregando] = useState(false);
 
   async function entrar(e) {
@@ -19,11 +19,11 @@ export default function LoginForm() {
     const supabase = createClient();
     if (modo === 'senha') {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
-      if (error) { setMsg(['err', 'E-mail ou senha incorretos. Primeira vez aqui? Crie sua senha no primeiro acesso.']); setCarregando(false); return; }
+      if (error) { setMsg(['err', /confirm/i.test(error.message) ? 'Confirme seu e-mail primeiro: abra a mensagem que enviamos e toque em Confirmar e entrar.' : 'E-mail ou senha incorretos. Primeira vez aqui? Crie seu acesso abaixo.']); setCarregando(false); return; }
       router.replace('/'); router.refresh();
     } else {
       const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/auth/callback` } });
-      setMsg(error ? ['err', 'Não encontramos uma conta com esse e-mail. Faça o primeiro acesso.'] : ['ok', 'Pronto. Confira seu e-mail e clique no link para entrar.']);
+      setMsg(error ? ['err', 'Não encontramos uma conta com esse e-mail. Crie seu acesso abaixo.'] : ['ok', 'Pronto. Confira seu e-mail e clique no link para entrar.']);
       setCarregando(false);
     }
   }
@@ -33,7 +33,7 @@ export default function LoginForm() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span className="kicker pink">Área do aluno</span>
         <h2 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-.01em' }}>Bem-vindo de volta</h2>
-        <p className="muted" style={{ margin: 0, fontSize: 15 }}>Entre com o e-mail do seu convite.</p>
+        <p className="muted" style={{ margin: 0, fontSize: 15 }}>Entre com seu e-mail e senha.</p>
       </div>
       <label className="field">E-mail
         <span className="input-wrap"><span className="lead"><Icon name="mail" size={18} /></span>
@@ -53,7 +53,7 @@ export default function LoginForm() {
       <button type="button" className="btn btn-ghost" onClick={() => { setModo(modo === 'senha' ? 'link' : 'senha'); setMsg(null); }}>
         <Icon name={modo === 'senha' ? 'mail' : 'key'} size={18} color="#CB0269" />{modo === 'senha' ? 'Entrar com link por e-mail' : 'Entrar com senha'}
       </button>
-      <p style={{ margin: 0, fontSize: 14, textAlign: 'center' }}>Primeira vez? <Link href="/primeiro-acesso" style={{ fontWeight: 600, textDecoration: 'none' }}>Entrar na turma com o código</Link></p>
+      <p style={{ margin: 0, fontSize: 14, textAlign: 'center' }}>Primeira vez? <Link href="/primeiro-acesso" style={{ fontWeight: 600, textDecoration: 'none' }}>Criar meu acesso</Link></p>
     </form>
   );
 }

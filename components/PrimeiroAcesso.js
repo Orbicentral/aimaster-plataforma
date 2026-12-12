@@ -7,8 +7,10 @@ import { createClient } from '@/lib/supabase/client';
 
 export default function PrimeiroAcesso() {
   const router = useRouter();
-  const [f, setF] = useState({ nome: '', email: '', senha: '', codigo: '' });
+  const [f, setF] = useState({ nome: '', email: '', senha: '' });
   const [msg, setMsg] = useState(null);
+  const [enviado, setEnviado] = useState('');
+  const [ver, setVer] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
@@ -19,47 +21,55 @@ export default function PrimeiroAcesso() {
     setCarregando(true);
     const supabase = createClient();
     const email = f.email.trim().toLowerCase();
-    let convidado = false;
-    if (f.codigo.trim()) {
-      const { data: ok } = await supabase.rpc('am_entrar_turma', { p_codigo: f.codigo, p_email: email, p_nome: f.nome });
-      if (!ok) { setMsg(['err', 'Código da turma inválido. Confira o código que o Edu mandou no grupo.']); setCarregando(false); return; }
-      convidado = true;
-    } else {
-      const { data } = await supabase.rpc('am_email_convidado', { e: email });
-      convidado = !!data;
-    }
-    if (!convidado) { setMsg(['err', 'Digite o código da turma que o Edu mandou no grupo.']); setCarregando(false); return; }
+    const { data: entrou } = await supabase.rpc('am_entrar_turma', { p_email: email, p_nome: f.nome });
+    let ok = !!entrou;
+    if (!ok) { const { data } = await supabase.rpc('am_email_convidado', { e: email }); ok = !!data; }
+    if (!ok) { setMsg(['err', 'As inscrições da turma estão fechadas. Fale com o Edu no grupo do WhatsApp.']); setCarregando(false); return; }
     const { data, error } = await supabase.auth.signUp({ email, password: f.senha, options: { data: { nome: f.nome.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback` } });
     if (error) {
-      setMsg(['err', /registered|exists/i.test(error.message) ? 'Você já tem conta. Volte e entre com sua senha.' : 'Não foi possível criar sua conta agora. Tente de novo em instantes.']);
+      setMsg(['err', /registered|exists/i.test(error.message) ? 'Você já tem conta com esse e-mail. Entre com sua senha.' : /rate|limit/i.test(error.message) ? 'Muitas tentativas seguidas. Espere um minuto e tente de novo.' : 'Não foi possível criar sua conta agora. Tente de novo em instantes.']);
       setCarregando(false); return;
     }
-    if (data.session) { router.replace('/'); router.refresh(); return; }
-    setMsg(['ok', 'Conta criada. Enviamos um e-mail de confirmação: clique no link para entrar.']);
+    if (data.session) { router.replace('/?bemvindo=1'); router.refresh(); return; }
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setMsg(['err', 'Você já tem conta com esse e-mail. Entre com sua senha.']); setCarregando(false); return;
+    }
+    setEnviado(email);
     setCarregando(false);
+  }
+
+  if (enviado) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 14 }}>
+        <span className="tile" style={{ width: 64, height: 64, borderRadius: 20, background: 'var(--grad-btn)', color: '#fff', boxShadow: '0 14px 28px -12px rgba(203,2,105,.7)' }}><Icon name="mail" size={28} stroke={2} /></span>
+        <h2 style={{ margin: 0, fontSize: 26, fontWeight: 600 }}>Falta um clique</h2>
+        <p className="muted" style={{ margin: 0, fontSize: 15, lineHeight: 1.55 }}>Mandamos um e-mail para <strong style={{ color: 'var(--navy)' }}>{enviado}</strong>. Abra e toque em <strong style={{ color: 'var(--navy)' }}>Confirmar e entrar</strong>. Pode abrir no celular, funciona em qualquer aparelho.</p>
+        <p className="muted" style={{ margin: 0, fontSize: 13 }}>Não chegou em 2 minutos? Olhe a caixa de spam ou promoções.</p>
+        <Link href="/login" className="btn btn-ghost" style={{ marginTop: 6 }}>Já confirmei, quero entrar</Link>
+      </div>
+    );
   }
 
   return (
     <form onSubmit={criar} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span className="kicker pink">Primeiro acesso</span>
-        <h2 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-.01em' }}>Crie sua senha</h2>
-        <p className="muted" style={{ margin: 0, fontSize: 15 }}>Use o código da turma que o Edu mandou no grupo.</p>
+        <span className="kicker pink">Turma #4 · Bem-vindo</span>
+        <h2 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-.01em' }}>Crie seu acesso</h2>
+        <p className="muted" style={{ margin: 0, fontSize: 15 }}>Leva menos de um minuto. Depois é só entrar com e-mail e senha.</p>
       </div>
-      <label className="field">Código da turma
-        <span className="input-wrap"><span className="lead"><Icon name="key" size={18} /></span><input className="input" autoComplete="off" autoCapitalize="characters" value={f.codigo} onChange={set('codigo')} placeholder="Ex.: AIMASTER4" style={{ textTransform: 'uppercase', letterSpacing: '.06em' }} /></span>
-      </label>
       <label className="field">Seu nome
         <span className="input-wrap"><span className="lead"><Icon name="user" size={18} /></span><input className="input" required autoComplete="name" value={f.nome} onChange={set('nome')} placeholder="Como quer ser chamado" /></span>
       </label>
       <label className="field">E-mail
-        <span className="input-wrap"><span className="lead"><Icon name="mail" size={18} /></span><input className="input" type="email" required autoComplete="email" value={f.email} onChange={set('email')} placeholder="voce@email.com" /></span>
+        <span className="input-wrap"><span className="lead"><Icon name="mail" size={18} /></span><input className="input" type="email" required autoComplete="email" inputMode="email" autoCapitalize="none" value={f.email} onChange={set('email')} placeholder="voce@email.com" /></span>
       </label>
-      <label className="field">Senha
-        <span className="input-wrap"><span className="lead"><Icon name="lock" size={18} /></span><input className="input" type="password" required autoComplete="new-password" minLength={8} value={f.senha} onChange={set('senha')} placeholder="Mínimo de 8 caracteres" /></span>
+      <label className="field">Crie uma senha
+        <span className="input-wrap"><span className="lead"><Icon name="lock" size={18} /></span><input className="input" type={ver ? 'text' : 'password'} required autoComplete="new-password" minLength={8} value={f.senha} onChange={set('senha')} placeholder="Mínimo de 8 caracteres" style={{ paddingRight: 48 }} />
+          <button type="button" onClick={() => setVer(!ver)} aria-label={ver ? 'Esconder senha' : 'Mostrar senha'} style={{ position: 'absolute', right: 8, width: 36, height: 36, border: 0, background: 'transparent', color: 'var(--soft)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="eye" size={18} /></button>
+        </span>
       </label>
-      {msg ? <div className={`alert alert-${msg[0]}`} role="status">{msg[1]}</div> : null}
-      <button className="btn btn-primary btn-lg" type="submit" disabled={carregando}>{carregando ? 'Criando…' : 'Criar acesso'} <Icon name="arrow" size={18} color="#fff" stroke={2} /></button>
+      {msg ? <div className={`alert alert-${msg[0]}`} role="status">{msg[1]}{/já tem conta/.test(msg[1]) ? <> <Link href="/login" style={{ fontWeight: 600 }}>Entrar</Link></> : null}</div> : null}
+      <button className="btn btn-primary btn-lg" type="submit" disabled={carregando}>{carregando ? 'Criando…' : 'Criar meu acesso'} <Icon name="arrow" size={18} color="#fff" stroke={2} /></button>
       <p style={{ margin: 0, fontSize: 14, textAlign: 'center' }}>Já tem senha? <Link href="/login" style={{ fontWeight: 600, textDecoration: 'none' }}>Entrar</Link></p>
     </form>
   );
