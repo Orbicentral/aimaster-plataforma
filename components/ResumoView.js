@@ -52,6 +52,92 @@ export default function ResumoView({ r }) {
           ))}
         </div>
       ) : null}
+      {r.mapa?.length ? (
+        <section className="bloco" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <span className="kicker">O desenho da aula</span>
+          <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+            {r.mapa.map((m, i) => (
+              <li key={i} style={{ position: 'relative', borderRadius: 16, padding: '14px 14px 16px', background: i === r.mapa.length - 1 ? 'var(--grad-btn)' : '#fff', color: i === r.mapa.length - 1 ? '#fff' : 'var(--navy)', border: '1px solid rgba(8,22,81,.07)', display: 'flex', flexDirection: 'column', gap: 6, breakInside: 'avoid' }}>
+                <span className="mono" style={{ fontSize: 11, color: i === r.mapa.length - 1 ? 'rgba(255,255,255,.8)' : 'var(--magenta)' }}>{String(i + 1).padStart(2, '0')}{m.tempo ? ` · ${m.tempo}` : ''}</span>
+                <strong style={{ fontSize: 14, lineHeight: 1.3 }}>{m.titulo}</strong>
+                {m.texto ? <span style={{ fontSize: 12.5, lineHeight: 1.45, opacity: 0.78 }}>{m.texto}</span> : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+      {r.caso ? (
+        <section className="bloco navy" style={{ borderRadius: 22, padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'none' }}>
+          <span className="kicker" style={{ fontSize: 10, color: 'var(--pink-soft)' }}>Caso real · {r.caso.titulo}</span>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: 'rgba(250,250,247,.88)' }}>{r.caso.texto}</p>
+          {r.caso.numeros?.length ? (
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${r.caso.numeros.length}, minmax(0, 1fr))`, gap: 10 }}>
+              {r.caso.numeros.map((n, i) => (
+                <div key={i} className="glass-dark" style={{ borderRadius: 14, padding: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <span className="serif" style={{ fontSize: 24, color: '#FF8DC3' }}>{n.valor}</span>
+                  <span style={{ fontSize: 12, lineHeight: 1.35, color: 'rgba(250,250,247,.75)' }}>{n.rotulo}</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {r.caso.licao ? <strong style={{ fontSize: 15, lineHeight: 1.45 }}>{r.caso.licao}</strong> : null}
+        </section>
+      ) : null}
+      {r.escada ? (
+        <section className="bloco" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <span className="kicker">{r.escada.titulo || 'Escada do problema'}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {r.escada.degraus.map((d, i) => (
+              <div key={i} style={{ marginLeft: `${i * 4}%`, display: 'flex', gap: 12, alignItems: 'baseline', borderRadius: 14, padding: '11px 14px', background: i === r.escada.degraus.length - 1 ? 'rgba(203,2,105,.08)' : 'rgba(8,22,81,.035)', border: i === r.escada.degraus.length - 1 ? '1px solid rgba(203,2,105,.25)' : '1px solid transparent', breakInside: 'avoid' }}>
+                <span className="kicker" style={{ fontSize: 10, minWidth: 74, color: i === r.escada.degraus.length - 1 ? 'var(--magenta)' : 'var(--soft)' }}>{d.nome}</span>
+                <span style={{ fontSize: 14.5, lineHeight: 1.45, fontWeight: i === r.escada.degraus.length - 1 ? 600 : 400 }}>{d.texto}</span>
+              </div>
+            ))}
+          </div>
+          {r.escada.legenda ? <span className="muted" style={{ fontSize: 13 }}>{r.escada.legenda}</span> : null}
+        </section>
+      ) : null}
+      {r.conta || r.radar ? (
+        <div className="bloco" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+          {r.conta ? (
+            <section style={{ borderRadius: 20, padding: 20, background: '#fff', border: '1px solid rgba(8,22,81,.07)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span className="kicker pink" style={{ fontSize: 10 }}>A conta do problema</span>
+              <span className="muted" style={{ fontSize: 13.5, lineHeight: 1.5 }}>{r.conta.formula}</span>
+              {r.conta.linhas.map((l, i) => (
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 14, borderBottom: '1px dashed var(--line)', paddingBottom: 6 }}><span>{l.rotulo}</span><strong className="mono" style={{ fontSize: 13.5 }}>{l.valor}</strong></div>
+              ))}
+              {r.conta.resultado ? <strong style={{ fontSize: 14.5, lineHeight: 1.45, color: 'var(--magenta)' }}>{r.conta.resultado}</strong> : null}
+            </section>
+          ) : null}
+          {r.radar ? (
+            <section style={{ borderRadius: 20, padding: 20, background: '#fff', border: '1px solid rgba(8,22,81,.07)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span className="kicker pink" style={{ fontSize: 10 }}>Radar da Dor · 0 a 5 em cada eixo</span>
+              {r.radar.eixos.map((e, i) => (
+                <div key={i} style={{ display: 'flex', gap: 10, fontSize: 13.5, lineHeight: 1.45 }}><strong style={{ minWidth: 88 }}>{e.nome}</strong><span className="muted">{e.pergunta}</span></div>
+              ))}
+              {r.radar.faixas?.length ? (
+                <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                  {r.radar.faixas.map((f, i) => (
+                    <span key={i} style={{ flex: 1, borderRadius: 10, padding: '8px 10px', fontSize: 12, lineHeight: 1.35, background: ['rgba(63,207,142,.15)', 'rgba(255,200,92,.2)', 'rgba(255,90,168,.14)'][i] || 'rgba(8,22,81,.05)' }}><strong>{f.faixa}</strong> {f.texto}</span>
+                  ))}
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+        </div>
+      ) : null}
+      {r.perguntas?.length ? (
+        <section className="bloco" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <span className="kicker">Pergunta ruim → pergunta boa</span>
+          {r.perguntas.map((q, i) => (
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: 10, alignItems: 'center', fontSize: 14, lineHeight: 1.4, breakInside: 'avoid' }}>
+              <span style={{ borderRadius: 12, padding: '9px 12px', background: 'rgba(8,22,81,.04)', color: 'var(--soft)', textDecoration: 'line-through' }}>{q.ruim}</span>
+              <Icon name="arrow" size={16} color="#CB0269" />
+              <span style={{ borderRadius: 12, padding: '9px 12px', background: 'rgba(63,207,142,.12)', fontWeight: 600 }}>{q.boa}</span>
+            </div>
+          ))}
+        </section>
+      ) : null}
       {r.pontos?.length ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <span className="kicker">Pontos-chave</span>

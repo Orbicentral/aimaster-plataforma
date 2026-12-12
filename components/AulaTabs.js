@@ -53,15 +53,19 @@ export default function AulaTabs({ aula, resumo, transcricao, tarefa, materiais,
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <strong style={{ fontSize: 19, lineHeight: 1.35 }}>{tarefa.titulo}</strong>
             {tarefa.descricao ? <div className="muted" style={{ fontSize: 15, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{tarefa.descricao}</div> : null}
-            <Link href={`/meu-espaco?aula=${aula}#entregar`} className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>
-              <Icon name={entregue ? 'check' : 'upload'} size={18} color="#fff" stroke={1.9} />{entregue ? 'Entregue · reenviar' : 'Entregar tarefa'}
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Link href={`/tarefa/${aula}`} className="btn btn-primary"><Icon name="file" size={18} color="#fff" />Abrir o guia da tarefa</Link>
+            <Link href={`/kit/${aula}`} className="btn btn-ghost"><Icon name="puzzle" size={18} color="#CB0269" />Kit da aula</Link>
+            <Link href={`/meu-espaco?aula=${aula}#entregar`} className="btn btn-ghost">
+              <Icon name={entregue ? 'check' : 'upload'} size={18} color="#CB0269" stroke={1.9} />{entregue ? 'Entregue · reenviar' : 'Entregar tarefa'}
             </Link>
+            </div>
           </div>
         ) : vazio('target', 'Sem tarefa por enquanto', 'A tarefa desta aula aparece aqui assim que for publicada.'))}
         {tab === 'materiais' && (materiais.length ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {materiais.map((m) => (
-              <a key={m.id} href={m.url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 0', borderBottom: '1px solid var(--line)', textDecoration: 'none', color: 'var(--navy)' }}>
+              <a key={m.id} href={m.url} target={m.url?.startsWith('/') ? undefined : '_blank'} rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 0', borderBottom: '1px solid var(--line)', textDecoration: 'none', color: 'var(--navy)' }}>
                 <span className="tile" style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(203,2,105,.08)', color: '#CB0269' }}><Icon name={TIPO_ICONE[m.tipo] || 'file'} size={19} /></span>
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}><strong style={{ fontSize: 15 }}>{m.titulo}</strong>{m.meta ? <span className="muted" style={{ fontSize: 12.5 }}>{m.meta}</span> : null}</span>
                 <span className="muted" style={{ marginLeft: 'auto' }}><Icon name="arrow" size={17} /></span>
