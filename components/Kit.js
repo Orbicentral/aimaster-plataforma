@@ -37,7 +37,7 @@ export default function Kit() {
   const veredito = soma >= 20 ? ['Siga em frente', 'O problema está pronto para as entrevistas.', 'rgba(63,207,142,.16)', '#0d6b43'] : soma >= 14 ? ['Refine', 'Volte para a escada e deixe o problema mais específico.', 'rgba(255,200,92,.22)', '#8A5A00'] : ['Troque', 'Esse problema não sustenta um produto agora.', 'rgba(255,90,168,.14)', '#9b0050'];
 
   const [c, setC] = useState({ horas: 4, valor: 50, pessoas: 1, resolve: 70 });
-  const mes = c.horas * 4.3 * c.valor * c.pessoas;
+  const mes = c.horas * 4 * c.valor * c.pessoas;
   const entregue = mes * (c.resolve / 100);
 
   const [f, setF] = useState({ pessoa: '', tarefa: '', causa: '', alternativa: '', custo: '' });
@@ -86,7 +86,7 @@ export default function Kit() {
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14.5 }}><span>Valor que a solução entrega</span><strong className="mono" style={{ color: 'var(--magenta)' }}>{brl(entregue)}</strong></div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14.5 }}><span>Por ano</span><strong className="mono">{brl(entregue * 12)}</strong></div>
           </div>
-          <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>Exemplo da aula: 4 h por semana a R$ 50 dá cerca de R$ 800 por mês. Some também o dinheiro que vaza (cliente que falta, venda perdida), o risco e o desgaste. Se o custo é muito baixo, o problema não sustenta um produto.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>Exemplo da aula: 4 h por semana a R$ 50 dá R$ 800 por mês (4 semanas). Some também o dinheiro que vaza (cliente que falta, venda perdida), o risco e o desgaste. Se o custo é muito baixo, o problema não sustenta um produto.</p>
         </section>
       </div>
 
