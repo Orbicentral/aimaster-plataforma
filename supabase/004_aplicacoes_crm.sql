@@ -58,8 +58,7 @@ begin
 end $$;
 
 -- Admin vê o status
-drop function if exists public.am_admin_aplicacoes();
-create function public.am_admin_aplicacoes()
+create or replace function public.am_admin_aplicacoes_crm()
 returns table(id uuid, nome text, whatsapp text, email text, empresario boolean, origem text, status text, criado_em timestamptz, crm_status text, crm_erro text)
 language plpgsql stable security definer set search_path = public as $$
 begin
@@ -69,7 +68,7 @@ end $$;
 
 revoke all on function public.am_crm_pendentes(text, uuid, integer) from public;
 revoke all on function public.am_crm_marcar(text, uuid, text, text, text) from public;
-revoke all on function public.am_admin_aplicacoes() from public, anon;
+revoke all on function public.am_admin_aplicacoes_crm() from public, anon;
 grant execute on function public.am_crm_pendentes(text, uuid, integer) to anon, authenticated;
 grant execute on function public.am_crm_marcar(text, uuid, text, text, text) to anon, authenticated;
-grant execute on function public.am_admin_aplicacoes() to authenticated;
+grant execute on function public.am_admin_aplicacoes_crm() to authenticated;

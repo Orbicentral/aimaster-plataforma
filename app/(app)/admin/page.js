@@ -21,7 +21,7 @@ export default async function Admin({ searchParams }) {
     supabase.rpc('am_admin_alunos'),
     supabase.rpc('am_admin_nps'),
     supabase.rpc('am_admin_inscricao', { p_aberta: null }),
-    supabase.rpc('am_admin_aplicacoes'),
+    supabase.rpc('am_admin_aplicacoes_crm'),
     supabase.rpc('am_admin_aplicacao_aberta', { p_aberta: null }),
   ]);
   const apps = aplicacoes || [];
