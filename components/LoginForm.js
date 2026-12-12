@@ -1,0 +1,59 @@
+'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Icon from './Icon';
+import { createClient } from '@/lib/supabase/client';
+
+export default function LoginForm() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const [modo, setModo] = useState('senha');
+  const [msg, setMsg] = useState(null);
+  const [carregando, setCarregando] = useState(false);
+
+  async function entrar(e) {
+    e.preventDefault();
+    setCarregando(true); setMsg(null);
+    const supabase = createClient();
+    if (modo === 'senha') {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
+      if (error) { setMsg(['err', 'E-mail ou senha incorretos. Primeira vez aqui? Crie sua senha no primeiro acesso.']); setCarregando(false); return; }
+      router.replace('/'); router.refresh();
+    } else {
+      const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/auth/callback` } });
+      setMsg(error ? ['err', 'Não encontramos uma conta com esse e-mail. Faça o primeiro acesso.'] : ['ok', 'Pronto. Confira seu e-mail e clique no link para entrar.']);
+      setCarregando(false);
+    }
+  }
+
+  return (
+    <form onSubmit={entrar} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <span className="kicker pink">Área do aluno</span>
+        <h2 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-.01em' }}>Bem-vindo de volta</h2>
+        <p className="muted" style={{ margin: 0, fontSize: 15 }}>Entre com o e-mail do seu convite.</p>
+      </div>
+      <label className="field">E-mail
+        <span className="input-wrap"><span className="lead"><Icon name="mail" size={18} /></span>
+          <input className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" /></span>
+      </label>
+      {modo === 'senha' ? (
+        <label className="field">Senha
+          <span className="input-wrap"><span className="lead"><Icon name="key" size={18} /></span>
+            <input className="input" type="password" autoComplete="current-password" required value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Sua senha" /></span>
+        </label>
+      ) : null}
+      {msg ? <div className={`alert alert-${msg[0]}`} role="status">{msg[1]}</div> : null}
+      <button className="btn btn-primary btn-lg" type="submit" disabled={carregando}>
+        {carregando ? 'Entrando…' : modo === 'senha' ? 'Entrar' : 'Enviar link de acesso'} <Icon name="arrow" size={18} color="#fff" stroke={2} />
+      </button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: 'var(--soft)', fontSize: 12 }}><span style={{ flex: 1, height: 1, background: 'var(--line)' }} />ou<span style={{ flex: 1, height: 1, background: 'var(--line)' }} /></div>
+      <button type="button" className="btn btn-ghost" onClick={() => { setModo(modo === 'senha' ? 'link' : 'senha'); setMsg(null); }}>
+        <Icon name={modo === 'senha' ? 'mail' : 'key'} size={18} color="#CB0269" />{modo === 'senha' ? 'Entrar com link por e-mail' : 'Entrar com senha'}
+      </button>
+      <p style={{ margin: 0, fontSize: 14, textAlign: 'center' }}>Primeira vez? <Link href="/primeiro-acesso" style={{ fontWeight: 600, textDecoration: 'none' }}>Entrar na turma com o código</Link></p>
+    </form>
+  );
+}
