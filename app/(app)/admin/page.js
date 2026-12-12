@@ -3,22 +3,32 @@ import Icon from '@/components/Icon';
 import TopBar from '@/components/TopBar';
 import { exigirAluno } from '@/lib/data';
 import { dataCurta } from '@/lib/format';
-import { adicionarAluno, trocarInscricao } from './actions';
+import StatusAplicacao from '@/components/StatusAplicacao';
+import { adicionarAluno, trocarInscricao, trocarAplicacao, statusAplicacao, reenviarCrm } from './actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Alunos' };
 
-const MSG = { email: ['err', 'Nenhum e-mail válido.'], inscricao: ['ok', 'Inscrições atualizadas.'] };
+const MSG = { email: ['err', 'Nenhum e-mail válido.'], inscricao: ['ok', 'Inscrições atualizadas.'], aplicacao: ['ok', 'Aplicações atualizadas.'] };
+const CRM_ROTULO = { enviado: 'No Orbi Space', duplicado: 'Já estava no CRM', pendente: 'CRM pendente', erro: 'Erro no CRM' };
+const zapFmt = (z) => { const d = String(z || '').replace(/^55/, ''); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : z; };
 
 export default async function Admin({ searchParams }) {
   const sp = await searchParams;
   const { supabase, aluno } = await exigirAluno();
   if (aluno.papel !== 'admin') redirect('/');
-  const [{ data: alunos }, { data: aberta }, { data: nps }] = await Promise.all([
+  const [{ data: alunos }, { data: nps }, { data: aberta }, { data: aplicacoes }, { data: aplicacaoAberta }] = await Promise.all([
     supabase.rpc('am_admin_alunos'),
     supabase.rpc('am_admin_nps'),
     supabase.rpc('am_admin_inscricao', { p_aberta: null }),
+    supabase.rpc('am_admin_aplicacoes'),
+    supabase.rpc('am_admin_aplicacao_aberta', { p_aberta: null }),
   ]);
+  const apps = aplicacoes || [];
+  const appsEmp = apps.filter((a) => a.empresario).length;
+  const appsNovas = apps.filter((a) => a.status === 'nova').length;
+  const temCrm = apps.some((a) => 'crm_status' in a);
+  const appsCrmFalta = apps.filter((a) => a.crm_status === 'pendente' || a.crm_status === 'erro').length;
   const porAula = [1, 2, 3, 4].map((n) => {
     const r = (nps || []).filter((x) => x.aula === n);
     const prom = r.filter((x) => x.nota >= 9).length, det = r.filter((x) => x.nota <= 6).length;
@@ -26,7 +36,9 @@ export default async function Admin({ searchParams }) {
   }).filter((a) => a.r.length);
   const lista = alunos || [];
   const ativos = lista.filter((a) => a.tem_conta).length;
-  const msg = sp?.erro ? MSG[sp.erro] : sp?.ok ? (MSG[sp.ok] || ['ok', `${sp.ok} aluno(s) liberado(s).`]) : null;
+  const msg = sp?.erro ? MSG[sp.erro] : sp?.ok === 'crm'
+    ? (Number(sp.e) ? ['err', `${sp.n || 0} enviada(s) ao Orbi Space, ${sp.e} ainda com erro. Veja o motivo na lista.`] : ['ok', `${sp.n || 0} aplicação(ões) enviada(s) ao Orbi Space.`])
+    : sp?.ok ? (MSG[sp.ok] || ['ok', `${sp.ok} aluno(s) liberado(s).`]) : null;
 
   return (
     <>
@@ -58,6 +70,51 @@ export default async function Admin({ searchParams }) {
           </div>
         </section>
       </div>
+
+      <section id="aplicacoes" style={{ display: 'flex', flexDirection: 'column', gap: 14, scrollMarginTop: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+          <h2 className="section-title">Aplicações · próxima turma</h2>
+          <span className="muted" style={{ fontSize: 13 }}>Link público: aimaster.orbi.design/aplicacao</span>
+        </div>
+        <div className="card" style={{ borderRadius: 24, padding: 24, display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span className="kicker" style={{ fontSize: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 8, height: 8, borderRadius: 999, background: aplicacaoAberta ? '#3FCF8E' : '#FF5AA8' }} />Aplicações {aplicacaoAberta ? 'abertas' : 'fechadas'}
+          </span>
+          <span><strong className="serif" style={{ fontSize: 34 }}>{apps.length}</strong> <span className="muted">aplicações</span></span>
+          <span><strong className="serif" style={{ fontSize: 34 }}>{appsEmp}</strong> <span className="muted">empresários</span></span>
+          <span><strong className="serif" style={{ fontSize: 34 }}>{appsNovas}</strong> <span className="muted">a contatar</span></span>
+          {temCrm ? <span><strong className="serif" style={{ fontSize: 34 }}>{apps.length - appsCrmFalta}</strong> <span className="muted">no Orbi Space</span></span> : null}
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {appsCrmFalta ? (
+            <form action={reenviarCrm}><button className="btn btn-ghost" type="submit">Enviar {appsCrmFalta} ao Orbi Space</button></form>
+          ) : null}
+          <form action={trocarAplicacao}>
+            <input type="hidden" name="aberta" value={aplicacaoAberta ? 'false' : 'true'} />
+            <button className={aplicacaoAberta ? 'btn btn-ghost' : 'btn btn-primary'} type="submit">{aplicacaoAberta ? 'Fechar aplicações' : 'Abrir aplicações'}</button>
+          </form>
+          </div>
+        </div>
+        {apps.length ? (
+          <div className="card" style={{ borderRadius: 24, padding: '10px 24px' }}>
+            {apps.map((a) => (
+              <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 0', borderBottom: '1px solid var(--line)', flexWrap: 'wrap' }}>
+                <span style={{ display: 'flex', flexDirection: 'column', flex: '1 1 220px', minWidth: 0 }}>
+                  <strong style={{ fontSize: 14.5 }}>{a.nome}{a.empresario ? <span className="chip chip-pink" style={{ marginLeft: 8, height: 22 }}><Icon name="briefcase" size={12} />empresário</span> : null}</strong>
+                  <span className="muted" style={{ fontSize: 12.5, overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.email}{a.origem ? ` · ${a.origem}` : ''}</span>
+                </span>
+                <a className="chip" href={`https://wa.me/${a.whatsapp}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', background: 'rgba(63,207,142,.14)', color: '#0d6b43' }}>
+                  <Icon name="whatsapp" size={14} />{zapFmt(a.whatsapp)}
+                </a>
+                {a.crm_status ? <span className="chip" title={a.crm_erro || ''} style={{ background: a.crm_status === 'erro' ? 'rgba(203,2,105,.1)' : a.crm_status === 'pendente' ? 'rgba(8,22,81,.06)' : 'rgba(134,160,255,.18)', color: a.crm_status === 'erro' ? '#9b0050' : a.crm_status === 'pendente' ? '#5a678c' : '#2b3f9e' }}>
+                  <Icon name={a.crm_status === 'erro' ? 'bell' : a.crm_status === 'pendente' ? 'clock' : 'check'} size={13} />{CRM_ROTULO[a.crm_status] || 'CRM'}
+                </span> : null}
+                <span className="muted" style={{ fontSize: 12.5, minWidth: 80 }}>{dataCurta(a.criado_em)}</span>
+                <StatusAplicacao id={a.id} status={a.status} action={statusAplicacao} />
+              </div>
+            ))}
+          </div>
+        ) : <p className="muted">Nenhuma aplicação ainda.</p>}
+      </section>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
