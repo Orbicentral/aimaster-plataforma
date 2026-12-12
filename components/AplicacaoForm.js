@@ -57,11 +57,8 @@ export default function AplicacaoForm({ origem }) {
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="glass" style={{ borderRadius: 24, padding: 28, display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <strong style={{ fontSize: 19 }}>Sua aplicação</strong>
-        <span className="muted" style={{ fontSize: 14 }}>Leva menos de 1 minuto. Respondemos pelo WhatsApp.</span>
-      </div>
+    <form onSubmit={enviar} noValidate className="glass" style={{ borderRadius: 24, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <span className="muted" style={{ fontSize: 14 }}>Leva menos de 1 minuto. Respondemos pelo WhatsApp.</span>
       <label className="field">Nome
         <span className="input-wrap"><span className="lead"><Icon name="person" size={18} /></span>
           <input className="input" name="nome" autoComplete="name" maxLength={120} required value={f.nome} onChange={set('nome')} placeholder="Seu nome completo" /></span>
