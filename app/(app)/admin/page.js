@@ -21,9 +21,13 @@ export default async function Admin({ searchParams }) {
     supabase.rpc('am_admin_alunos'),
     supabase.rpc('am_admin_nps'),
     supabase.rpc('am_admin_inscricao', { p_aberta: null }),
-    supabase.rpc('am_admin_aplicacoes'),
+    supabase.rpc('am_admin_aplicacoes_crm'),
     supabase.rpc('am_admin_aplicacao_aberta', { p_aberta: null }),
   ]);
+  const { data: funilDados } = await supabase.rpc('am_admin_funil', { p_dias: 30 });
+  const funilMapa = Object.fromEntries((funilDados || []).map((x) => [x.evento, Number(x.sessoes)]));
+  const funilBase = funilMapa.visitou || 0;
+  const FUNIL = [['visitou', 'Visitou a página'], ['iniciou', 'Começou a preencher'], ['nome', 'Nome'], ['whatsapp', 'WhatsApp'], ['email', 'E-mail'], ['empresario', 'Empresário?'], ['enviou', 'Enviou a aplicação'], ['grupo', 'Entrou no grupo']];
   const apps = aplicacoes || [];
   const appsEmp = apps.filter((a) => a.empresario).length;
   const appsNovas = apps.filter((a) => a.status === 'nova').length;
@@ -94,6 +98,24 @@ export default async function Admin({ searchParams }) {
           </form>
           </div>
         </div>
+        {funilDados ? (
+          <div className="card" style={{ borderRadius: 24, padding: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <span className="kicker">Funil da página · últimos 30 dias</span>
+            {FUNIL.map(([k, t]) => {
+              const v = funilMapa[k] || 0;
+              const pct = funilBase ? Math.round((v / funilBase) * 100) : 0;
+              return (
+                <div key={k} style={{ display: 'grid', gridTemplateColumns: '150px 1fr 70px', gap: 12, alignItems: 'center', fontSize: 13.5 }}>
+                  <span>{t}</span>
+                  <span style={{ height: 10, borderRadius: 999, background: 'rgba(8,22,81,.06)', overflow: 'hidden' }}>
+                    <span style={{ display: 'block', height: '100%', width: `${pct}%`, background: 'var(--grad-progress)', borderRadius: 999 }} />
+                  </span>
+                  <span className="mono" style={{ textAlign: 'right' }}>{v} · {pct}%</span>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
         {apps.length ? (
           <div className="card" style={{ borderRadius: 24, padding: '10px 24px' }}>
             {apps.map((a) => (
