@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Icon from './Icon';
-import { MARCA, urlDoPost } from '@/lib/posts';
+import { arquivoNoFormato, MARCA, urlDoPost } from '@/lib/posts';
 
 async function baixar(url, nome) {
   const res = await fetch(url);
@@ -27,9 +27,10 @@ async function compartilhar(url, nome) {
   return false;
 }
 
-function Lightbox({ grupo, index, onClose, onIndex }) {
+function Lightbox({ grupo, formato, index, onClose, onIndex }) {
   const post = grupo.posts[index];
-  const url = urlDoPost(grupo.aula, post.arquivo);
+  const arquivo = arquivoNoFormato(post, formato);
+  const url = urlDoPost(grupo.aula, arquivo);
   const [aviso, setAviso] = useState('');
   const [toque, setToque] = useState(null);
 
@@ -51,11 +52,11 @@ function Lightbox({ grupo, index, onClose, onIndex }) {
   async function salvarOuCompartilhar() {
     setAviso('');
     try {
-      const compartilhou = await compartilhar(url, post.arquivo);
-      if (!compartilhou) await baixar(url, post.arquivo);
+      const compartilhou = await compartilhar(url, arquivo);
+      if (!compartilhou) await baixar(url, arquivo);
     } catch (err) {
       if (err?.name === 'AbortError') return;
-      try { await baixar(url, post.arquivo); } catch { setAviso('Não foi possível salvar agora.'); }
+      try { await baixar(url, arquivo); } catch { setAviso('Não foi possível salvar agora.'); }
     }
   }
 
@@ -72,12 +73,12 @@ function Lightbox({ grupo, index, onClose, onIndex }) {
       <button type="button" className="lightbox-x" aria-label="Fechar" onClick={onClose}><Icon name="x" size={22} color="#fff" /></button>
       <button type="button" className="lightbox-seta lightbox-antes" aria-label="Post anterior" onClick={(e) => { e.stopPropagation(); onIndex(-1); }}><Icon name="arrow" size={22} color="#fff" style={{ transform: 'rotate(180deg)' }} /></button>
       <button type="button" className="lightbox-seta lightbox-depois" aria-label="Próximo post" onClick={(e) => { e.stopPropagation(); onIndex(1); }}><Icon name="arrow" size={22} color="#fff" /></button>
-      <figure onClick={(e) => e.stopPropagation()} style={{ width: 'min(520px, calc(100vw - 28px))', maxHeight: '100%', margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+      <figure onClick={(e) => e.stopPropagation()} style={{ width: formato === 'stories' ? 'min(340px, calc(100vw - 28px))' : 'min(520px, calc(100vw - 28px))', maxHeight: '100%', margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
         <img src={url} alt={post.alt} style={{ width: '100%', height: 'auto', maxHeight: 'calc(100vh - 200px)', objectFit: 'contain' }} />
         <figcaption>
           <span className="mono">{index + 1}/{grupo.posts.length}</span>
           <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <button type="button" className="btn btn-ghost-dark glass-dark" style={{ height: 42, padding: '0 14px' }} onClick={() => baixar(url, post.arquivo).catch(() => setAviso('Não foi possível baixar agora.'))}>
+            <button type="button" className="btn btn-ghost-dark glass-dark" style={{ height: 42, padding: '0 14px' }} onClick={() => baixar(url, arquivo).catch(() => setAviso('Não foi possível baixar agora.'))}>
               <Icon name="download" size={16} color="#fff" />Baixar
             </button>
             <button type="button" className="btn btn-primary post-share" style={{ height: 42, padding: '0 14px' }} onClick={salvarOuCompartilhar}>
@@ -93,7 +94,13 @@ function Lightbox({ grupo, index, onClose, onIndex }) {
 
 export default function PostsGrade({ grupos }) {
   const [copiado, setCopiado] = useState(false);
+  const [formato, setFormato] = useState('feed');
   const [aberto, setAberto] = useState(null);
+
+  function escolher(proximo) {
+    setFormato(proximo);
+    setAberto(null);
+  }
 
   async function copiarMarca() {
     try {
@@ -107,6 +114,10 @@ export default function PostsGrade({ grupos }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <div role="tablist" aria-label="Formato" className="tabs glass" style={{ alignSelf: 'flex-start' }}>
+        <button type="button" role="tab" className="tab" aria-selected={formato === 'feed'} onClick={() => escolher('feed')}>Feed</button>
+        <button type="button" role="tab" className="tab" aria-selected={formato === 'stories'} onClick={() => escolher('stories')}>Stories</button>
+      </div>
       {grupos.map((grupo) => (
         <section key={grupo.aula} aria-label={`Aula ${grupo.aula}`} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
@@ -120,14 +131,14 @@ export default function PostsGrade({ grupos }) {
                 {copiado ? <span className="muted"> · copiado</span> : null}
               </p>
             </div>
-            <a className="btn btn-primary" href={grupo.zip} style={{ alignSelf: 'flex-start' }}>
+            <a className="btn btn-primary" href={`${grupo.zip}?formato=${formato}`} style={{ alignSelf: 'flex-start' }}>
               <Icon name="download" size={18} color="#fff" />Baixar todos
             </a>
           </div>
-          <div className="posts-grid">
+          <div className={formato === 'stories' ? 'posts-grid stories' : 'posts-grid'}>
             {grupo.posts.map((post, i) => (
-              <button key={post.arquivo} type="button" className="post-tile" onClick={() => setAberto({ aula: grupo.aula, index: i })}>
-                <img src={urlDoPost(grupo.aula, post.arquivo)} alt={post.alt} width={1080} height={1350} />
+              <button key={arquivoNoFormato(post, formato)} type="button" className="post-tile" onClick={() => setAberto({ aula: grupo.aula, index: i })}>
+                <img src={urlDoPost(grupo.aula, arquivoNoFormato(post, formato))} alt={post.alt} width={1080} height={formato === 'stories' ? 1920 : 1350} />
                 <span className="post-hover" aria-hidden="true"><Icon name="max" size={28} color="#fff" /></span>
               </button>
             ))}
@@ -137,6 +148,7 @@ export default function PostsGrade({ grupos }) {
       {grupoAberto && aberto ? (
         <Lightbox
           grupo={grupoAberto}
+          formato={formato}
           index={aberto.index}
           onClose={() => setAberto(null)}
           onIndex={(delta) => setAberto((atual) => {
