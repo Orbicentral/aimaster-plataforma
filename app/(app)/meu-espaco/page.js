@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Meu espaço' };
 
 const ETAPAS = [['target', 'Problema', 'Documento do problema'], ['layers', 'MVP', 'Escopo e telas'], ['code', 'Versão 1', 'Software funcionando'], ['rocket', 'No ar', 'Link publicado']];
-const MSG = { 'ok=projeto': ['ok', 'Projeto salvo.'], 'erro=projeto': ['err', 'Não foi possível salvar o projeto.'], 'ok=entrega': ['ok', 'Entrega enviada. O Edu vai ver no painel.'], 'erro=entrega': ['err', 'Não foi possível enviar. A aula já está liberada?'], 'erro=link': ['err', 'Cole um link válido, começando com https://'] };
+const MSG = { 'ok=projeto': ['ok', 'Projeto salvo.'], 'erro=projeto': ['err', 'Não foi possível salvar o projeto.'], 'ok=entrega': ['ok', 'Entrega enviada. O Edu vai ver no painel.'], 'erro=entrega': ['err', 'Não foi possível enviar. A aula já está liberada?'], 'erro=link': ['err', 'Cole um link válido, começando com https://'], 'erro=prazo': ['err', 'O prazo encerrou. Esta entrega não pode mais ser alterada.'] };
 
 export default async function MeuEspaco({ searchParams }) {
   const sp = await searchParams;

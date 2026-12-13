@@ -6,14 +6,14 @@ import ResumoView from './ResumoView';
 
 const TIPO_ICONE = { skill: 'puzzle', tutorial: 'file', modelo: 'grid', video: 'play' };
 
-export default function AulaTabs({ aula, resumo, transcricao, tarefa, materiais, entregue }) {
+export default function AulaTabs({ aula, resumo, transcricao, tarefa, materiais, entregue, tarefaPainel, abaInicial = 'resumo' }) {
   const tabs = [
     { id: 'resumo', label: 'Resumo', icon: 'notebook' },
     { id: 'transcricao', label: 'Transcrição', icon: 'file' },
     { id: 'tarefa', label: 'Tarefa', icon: 'target' },
     { id: 'materiais', label: 'Materiais', icon: 'library', count: materiais.length },
   ];
-  const [tab, setTab] = useState('resumo');
+  const [tab, setTab] = useState(abaInicial);
   const [busca, setBusca] = useState('');
 
   const vazio = (icon, titulo, texto) => (
@@ -49,19 +49,19 @@ export default function AulaTabs({ aula, resumo, transcricao, tarefa, materiais,
             </div>
           </div>
         ) : vazio('file', 'Transcrição em preparo', 'A transcrição completa da aula aparece aqui depois do encontro.'))}
-        {tab === 'tarefa' && (tarefa ? (
+        {tab === 'tarefa' && (tarefaPainel || (tarefa ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <strong style={{ fontSize: 19, lineHeight: 1.35 }}>{tarefa.titulo}</strong>
             {tarefa.descricao ? <div className="muted" style={{ fontSize: 15, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{tarefa.descricao}</div> : null}
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <Link href={`/tarefa/${aula}`} className="btn btn-primary"><Icon name="file" size={18} color="#fff" />Abrir o guia da tarefa</Link>
             <Link href={`/kit/${aula}`} className="btn btn-ghost"><Icon name="puzzle" size={18} color="#CB0269" />Kit da aula</Link>
-            <Link href={`/meu-espaco?aula=${aula}#entregar`} className="btn btn-ghost">
-              <Icon name={entregue ? 'check' : 'upload'} size={18} color="#CB0269" stroke={1.9} />{entregue ? 'Entregue · reenviar' : 'Entregar tarefa'}
+            <Link href={`/?#tarefa`} className="btn btn-ghost">
+              <Icon name={entregue ? 'check' : 'upload'} size={18} color="#CB0269" stroke={1.9} />{entregue ? 'Entregue · atualizar' : 'Entregar tarefa'}
             </Link>
             </div>
           </div>
-        ) : vazio('target', 'Sem tarefa por enquanto', 'A tarefa desta aula aparece aqui assim que for publicada.'))}
+        ) : vazio('target', 'Sem tarefa por enquanto', 'A tarefa desta aula aparece aqui assim que for publicada.')))}
         {tab === 'materiais' && (materiais.length ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {materiais.map((m) => (

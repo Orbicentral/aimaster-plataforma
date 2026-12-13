@@ -2,8 +2,10 @@ import Link from 'next/link';
 import Selo from '@/components/Selo';
 import Icon from '@/components/Icon';
 import TopBar from '@/components/TopBar';
+import TarefaEntrega, { CartaoPasso } from '@/components/TarefaEntrega';
 import { exigirAluno, getAulas, aulaAtual } from '@/lib/data';
 import { statusAula, faltam, diaCurto, hora, dataLonga, pad } from '@/lib/format';
+import { avisoEntrega } from '@/lib/tarefa';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Início' };
@@ -15,7 +17,9 @@ const TIPO = {
   video: { icon: 'play', bg: 'rgba(255,200,92,.2)', c: '#8A5A00', nome: 'Vídeo' },
 };
 
-export default async function Inicio() {
+export default async function Inicio({ searchParams }) {
+  const sp = await searchParams;
+  const aviso = avisoEntrega(sp);
   const { supabase, aluno, user } = await exigirAluno();
   const aulas = await getAulas();
   const now = new Date();
@@ -24,11 +28,13 @@ export default async function Inicio() {
   const falta = atual ? faltam(atual, now) : null;
   const proximas = aulas.filter((a) => a.numero > (atual?.numero || 0));
 
-  const [{ data: projeto }, { data: materiais }, { data: entregas }] = await Promise.all([
+  const [{ data: projeto }, { data: materiais }, { data: entregas }, { data: tarefa }] = await Promise.all([
     supabase.from('am_projetos').select('nome').maybeSingle(),
     supabase.from('am_materiais').select('id,tipo,titulo,meta,aula').order('criado_em', { ascending: false }).limit(3),
-    supabase.from('am_entregas').select('aula'),
+    supabase.from('am_entregas').select('id, aula, link, comentario, criado_em').order('criado_em', { ascending: false }),
+    atual ? supabase.from('am_tarefas').select('titulo, descricao, prazo, guia').eq('aula', atual.numero).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const entregaAtual = (entregas || []).find((e) => e.aula === atual?.numero) || null;
   const feitas = new Set((entregas || []).map((e) => e.aula)).size;
   const pct = Math.round((feitas / 4) * 100);
   const nome = (aluno.nome || user.user_metadata?.nome || '').split(' ')[0];
@@ -74,26 +80,32 @@ export default async function Inicio() {
               ) : null}
             </div>
           </div>
-          <div className="glass-dark" style={{ position: 'relative', flex: '1 1 220px', borderRadius: 22, padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 18 }}>
-            {falta ? (
-              <>
-                <span className="kicker" style={{ fontSize: 10, color: 'rgba(250,250,247,.6)' }}>Começa em</span>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
-                  {falta.d > 0 ? (<><span className="serif" style={{ fontSize: 56, lineHeight: 1 }}>{falta.d}</span><span style={{ fontSize: 13, color: 'rgba(250,250,247,.6)' }}>{falta.d === 1 ? 'dia' : 'dias'}</span></>) : null}
-                  <span className="serif" style={{ fontSize: 56, lineHeight: 1 }}>{falta.h}</span><span style={{ fontSize: 13, color: 'rgba(250,250,247,.6)' }}>h</span>
-                  {falta.d === 0 ? (<><span className="serif" style={{ fontSize: 56, lineHeight: 1 }}>{pad(falta.m)}</span><span style={{ fontSize: 13, color: 'rgba(250,250,247,.6)' }}>min</span></>) : null}
-                </div>
-              </>
-            ) : (
-              <>
-                <span className="kicker" style={{ fontSize: 10, color: 'rgba(250,250,247,.6)' }}>{st === 'ao-vivo' ? 'Acontecendo agora' : 'Próximo passo'}</span>
-                <p className="serif" style={{ margin: 0, fontSize: 24, lineHeight: 1.3 }}>{st === 'ao-vivo' ? 'Entre na sala e traga suas dúvidas.' : `Entregue: ${(atual.entrega || 'a tarefa').toLowerCase()}.`}</p>
-              </>
-            )}
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}><Icon name="calendar" size={16} color="#FF8DC3" />{diaCurto(atual.inicio)} · {hora(atual.inicio)}</span>
-          </div>
+          {falta || st === 'ao-vivo' || !tarefa ? (
+            <div className="glass-dark" style={{ position: 'relative', flex: '1 1 220px', borderRadius: 22, padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 18 }}>
+              {falta ? (
+                <>
+                  <span className="kicker" style={{ fontSize: 10, color: 'rgba(250,250,247,.6)' }}>Começa em</span>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
+                    {falta.d > 0 ? (<><span className="serif" style={{ fontSize: 56, lineHeight: 1 }}>{falta.d}</span><span style={{ fontSize: 13, color: 'rgba(250,250,247,.6)' }}>{falta.d === 1 ? 'dia' : 'dias'}</span></>) : null}
+                    <span className="serif" style={{ fontSize: 56, lineHeight: 1 }}>{falta.h}</span><span style={{ fontSize: 13, color: 'rgba(250,250,247,.6)' }}>h</span>
+                    {falta.d === 0 ? (<><span className="serif" style={{ fontSize: 56, lineHeight: 1 }}>{pad(falta.m)}</span><span style={{ fontSize: 13, color: 'rgba(250,250,247,.6)' }}>min</span></>) : null}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span className="kicker" style={{ fontSize: 10, color: 'rgba(250,250,247,.6)' }}>{st === 'ao-vivo' ? 'Acontecendo agora' : 'Próximo passo'}</span>
+                  <p className="serif" style={{ margin: 0, fontSize: 24, lineHeight: 1.3 }}>{st === 'ao-vivo' ? 'Entre na sala e traga suas dúvidas.' : 'A tarefa desta aula aparece aqui assim que for publicada.'}</p>
+                </>
+              )}
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}><Icon name="calendar" size={16} color="#FF8DC3" />Aula {diaCurto(atual.inicio)} · {hora(atual.inicio)}</span>
+            </div>
+          ) : (
+            <CartaoPasso tarefa={tarefa} entrega={entregaAtual} href="#tarefa" />
+          )}
         </section>
       ) : null}
+
+      {tarefa ? <TarefaEntrega aula={atual.numero} tarefa={tarefa} entrega={entregaAtual} retorno="inicio" aviso={aviso} /> : null}
 
       {proximas.length ? (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
