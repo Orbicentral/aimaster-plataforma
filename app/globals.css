@@ -212,3 +212,23 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
   .auth-form { padding: 16px 12px 32px !important; align-items: flex-start !important; }
   .auth-card { padding: 26px 22px !important; }
 }
+
+.resumo-pagina { max-width: 1080px; margin: 0 auto; padding: 28px 20px 72px; display: flex; flex-direction: column; gap: 18px; }
+.resumo-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.resumo-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+.resumo-a3 { display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: zoom-in; }
+.resumo-a3 img, .resumo-cel { width: 100%; height: auto; display: block; border-radius: 0; }
+.resumo-cel, .resumo-img-cel { display: none; }
+.resumo-zoom { position: fixed; inset: 0; z-index: 50; background: rgba(5, 8, 28, .94); display: flex; flex-direction: column; }
+.resumo-zoom-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 16px; color: #fafaf7; }
+.resumo-zoom-bar button { width: 40px; height: 40px; border: 0; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; font-size: 20px; }
+.resumo-zoom-palco { flex: 1; overflow: auto; padding: 0 24px 32px; }
+.resumo-zoom-palco img { max-width: none; height: auto; display: block; margin: 0 auto; border-radius: 0; }
+@media (max-width: 760px) {
+  .resumo-pagina { max-width: none; padding: 16px 0 40px; gap: 14px; }
+  .resumo-topo { padding: 0 16px; align-items: stretch; }
+  .resumo-acoes { display: grid; grid-template-columns: 1fr; }
+  .resumo-acoes .btn { width: 100%; }
+  .resumo-a3, .resumo-img-a3 { display: none; }
+  .resumo-cel, .resumo-img-cel { display: block; }
+}

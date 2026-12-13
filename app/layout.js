@@ -1,5 +1,6 @@
 import { Inter, IBM_Plex_Serif, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
+import Clarity from '@/components/Clarity';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const serif = IBM_Plex_Serif({ subsets: ['latin'], weight: ['300'], style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
@@ -27,7 +28,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR" className={`${inter.variable} ${serif.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body><Clarity />{children}</body>
     </html>
   );
 }

@@ -20,7 +20,7 @@ export async function proxy(request) {
   });
   const { data: { user } } = await supabase.auth.getUser();
   const isPublic = PUBLIC.some((p) => pathname === p || pathname.startsWith(p + '/'));
-  if (user && pathname.startsWith('/posts')) {
+  if (user && (pathname.startsWith('/posts') || pathname.startsWith('/resumos'))) {
     const { data: aluno } = await supabase.from('am_alunos').select('email').maybeSingle();
     if (!aluno) {
       const url = request.nextUrl.clone();
@@ -47,6 +47,7 @@ export async function proxy(request) {
 export const config = {
   matcher: [
     '/posts/:path*',
+    '/resumos/:path*',
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest|woff2?)$).*)',
   ],
 };

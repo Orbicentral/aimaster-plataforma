@@ -1,6 +1,7 @@
 import TopBar from '@/components/TopBar';
 import Biblioteca from '@/components/Biblioteca';
 import { exigirAluno } from '@/lib/data';
+import { apontarResumoVisual } from '@/lib/resumos';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Biblioteca' };
@@ -11,7 +12,7 @@ export default async function Page() {
   return (
     <>
       <TopBar kicker="Biblioteca">Tudo para <em>construir</em>.</TopBar>
-      <Biblioteca itens={data || []} />
+      <Biblioteca itens={apontarResumoVisual(data || [])} />
     </>
   );
 }

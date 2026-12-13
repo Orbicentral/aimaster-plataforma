@@ -4,8 +4,12 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import ResumoView from '@/components/ResumoView';
 import PrintButton from '@/components/PrintButton';
+import ResumoVisual from '@/components/ResumoVisual';
+import { ClarityIdentidade } from '@/components/Clarity';
 import { exigirAluno, getAulas } from '@/lib/data';
 import { dataCurta, diaCurto, hora, pad } from '@/lib/format';
+import { resumoVisual } from '@/lib/resumos';
+import { idPublico } from '@/lib/idPublico';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
@@ -16,10 +20,19 @@ export async function generateMetadata({ params }) {
 export default async function ResumoPDF({ params }) {
   const { n } = await params;
   const num = parseInt(n, 10);
-  const { supabase } = await exigirAluno();
+  const { supabase, user, aluno } = await exigirAluno();
   const aulas = await getAulas();
   const aula = aulas.find((a) => a.numero === num);
   if (!aula) notFound();
+  const visual = resumoVisual(num);
+  if (visual) {
+    return (
+      <>
+        <ClarityIdentidade id={idPublico(user.id)} papel={aluno.papel} turma={aluno.turma} />
+        <ResumoVisual aula={num} visual={visual} />
+      </>
+    );
+  }
   const [{ data: resumo }, { data: tarefa }] = await Promise.all([
     supabase.from('am_resumos').select('conteudo').eq('aula', num).maybeSingle(),
     supabase.from('am_tarefas').select('titulo, prazo').eq('aula', num).maybeSingle(),
