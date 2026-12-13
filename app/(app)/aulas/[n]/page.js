@@ -81,7 +81,7 @@ export default async function AulaPage({ params, searchParams }) {
       <Reproducao>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
         <div style={{ flex: '999 1 540px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <Player videoId={conteudo?.video_youtube_id} status={st} meetUrl={aula.meet_url} inicio={`${diaCurto(aula.inicio)}, ${hora(aula.inicio)}`} />
+          <Player aula={aula.numero} videoId={conteudo?.video_youtube_id} status={st} meetUrl={aula.meet_url} inicio={`${diaCurto(aula.inicio)}, ${hora(aula.inicio)}`} />
           <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: '1 1 380px' }}>
               <span className="kicker pink">Aula {pad(aula.numero)} · {dataCurta(aula.inicio)}</span>
@@ -106,7 +106,7 @@ export default async function AulaPage({ params, searchParams }) {
           />
         </div>
         <aside style={{ flex: '1 1 290px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <ListaCapitulos capitulos={capitulos} />
+          <ListaCapitulos capitulos={capitulos} aula={aula.numero} />
           {tarefa ? (
             <div className="navy" style={{ borderRadius: 26, boxShadow: 'none' }}>
               <CartaoPasso tarefa={tarefa} entrega={entregaAtual} href={`/aulas/${aula.numero}?aba=tarefa#entrega`} />

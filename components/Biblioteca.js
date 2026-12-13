@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import Selo from '@/components/Selo';
 import Icon from './Icon';
+import { registrarAtividade } from '@/app/(app)/registrar';
 
 const TIPOS = {
   skill: { label: 'Skills', icon: 'puzzle', bg: 'rgba(203,2,105,.08)', c: '#CB0269', cta: 'Baixar' },
@@ -33,7 +34,7 @@ export default function Biblioteca({ itens }) {
               {destaque.descricao ? <span style={{ fontSize: 14, color: 'rgba(250,250,247,.72)' }}>{destaque.descricao}</span> : null}
             </div>
           </div>
-          <a href={destaque.url} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ position: 'relative' }}><Icon name="download" size={18} color="#fff" stroke={1.9} />{TIPOS[destaque.tipo]?.cta || 'Abrir'}</a>
+          <a href={destaque.url} target="_blank" rel="noreferrer" onClick={() => registrarAtividade('material', destaque.aula || null, null)} className="btn btn-primary" style={{ position: 'relative' }}><Icon name="download" size={18} color="#fff" stroke={1.9} />{TIPOS[destaque.tipo]?.cta || 'Abrir'}</a>
         </section>
       ) : null}
 
@@ -69,7 +70,7 @@ export default function Biblioteca({ itens }) {
                 </div>
                 <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTop: '1px solid var(--line)' }}>
                   <span className="muted" style={{ fontSize: 12.5 }}>{m.meta || t.label.slice(0, -1)}</span>
-                  <a href={m.url} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>{t.cta}<Icon name="arrow" size={15} /></a>
+                  <a href={m.url} target="_blank" rel="noreferrer" onClick={() => registrarAtividade('material', m.aula || null, null)} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>{t.cta}<Icon name="arrow" size={15} /></a>
                 </div>
               </article>
             );

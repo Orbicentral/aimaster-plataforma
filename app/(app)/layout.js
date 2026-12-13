@@ -1,4 +1,5 @@
 import Sidebar from '@/components/Sidebar';
+import RegistrarVisita from '@/components/RegistrarVisita';
 import { exigirAluno } from '@/lib/data';
 
 export default async function AppLayout({ children }) {
@@ -7,6 +8,7 @@ export default async function AppLayout({ children }) {
   return (
     <div className="shell">
       <Sidebar nome={nome} turma={aluno.turma} whatsapp={process.env.NEXT_PUBLIC_WHATSAPP_URL || ''} admin={aluno.papel === 'admin'} />
+      <RegistrarVisita />
       <main className="main">{children}</main>
     </div>
   );

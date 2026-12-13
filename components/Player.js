@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import Selo from '@/components/Selo';
 import Icon from './Icon';
 import { drivePreviewSrc, indiceCapitulo, parseVideoSource } from '@/lib/videoSource';
+import { registrarAtividade } from '@/app/(app)/registrar';
 
 const PlayerCtx = createContext(null);
 
@@ -18,7 +19,7 @@ export function Reproducao({ children }) {
   return <PlayerCtx.Provider value={value}>{children}</PlayerCtx.Provider>;
 }
 
-export function ListaCapitulos({ capitulos }) {
+export function ListaCapitulos({ capitulos, aula }) {
   const ctx = useContext(PlayerCtx);
   if (!capitulos?.length) return null;
   const ativo = ctx?.seguido ? indiceCapitulo(capitulos, ctx.tempo) : -1;
@@ -34,7 +35,7 @@ export function ListaCapitulos({ capitulos }) {
           type="button"
           className="capitulo"
           aria-current={i === ativo ? 'true' : undefined}
-          onClick={() => ctx?.seek(c.segundos || 0)}
+          onClick={() => { ctx?.seek(c.segundos || 0); if (aula) { registrarAtividade('capitulo', aula, c.segundos || 0); registrarAtividade('video_play', aula, null); } }}
         >
           <span className="mono" style={{ fontSize: 12, color: 'var(--magenta)', minWidth: 64 }}>{c.tempo}</span>
           <span style={{ flex: 1 }}>{c.titulo}</span>
@@ -67,7 +68,7 @@ function loadYouTubeApi() {
 
 const frame = { position: 'relative', width: '100%', aspectRatio: '16 / 9', borderRadius: 26 };
 
-export default function Player({ videoId, status, meetUrl, inicio }) {
+export default function Player({ videoId, status, meetUrl, inicio, aula }) {
   const ctx = useContext(PlayerCtx);
   const source = useMemo(() => parseVideoSource(videoId), [videoId]);
   const [started, setStarted] = useState(false);
@@ -81,6 +82,14 @@ export default function Player({ videoId, status, meetUrl, inicio }) {
   const ytTimer = useRef(undefined);
   const ytOpened = useRef(false);
   const ytReady = useRef(false);
+  const progressoRef = useRef(0);
+  function anotarProgresso(atual, duracao) {
+    if (!aula || !duracao || !Number.isFinite(duracao)) return;
+    const pct = Math.min(100, Math.round((atual / duracao) * 100));
+    if (pct - progressoRef.current < 15) return;
+    progressoRef.current = pct;
+    registrarAtividade('video_progresso', aula, pct);
+  }
   const seekGen = useRef(0);
   const setTempoRef = useRef(() => {});
   const setSeguidoRef = useRef(() => {});
@@ -136,6 +145,7 @@ export default function Player({ videoId, status, meetUrl, inicio }) {
       }
       openYouTube();
     }
+    if (aula && !scroll) registrarAtividade('video_play', aula, null);
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -156,7 +166,9 @@ export default function Player({ videoId, status, meetUrl, inicio }) {
     const tick = () => {
       try {
         const t = ytRef.current?.getCurrentTime?.();
+        const d = ytRef.current?.getDuration?.();
         if (typeof t === 'number' && !Number.isNaN(t)) marcar(t);
+        if (typeof t === 'number' && typeof d === 'number') anotarProgresso(t, d);
       } catch { /* player destruído */ }
     };
     const player = new YT.Player(mount, {
@@ -232,7 +244,7 @@ export default function Player({ videoId, status, meetUrl, inicio }) {
           controls={started}
           playsInline
           preload="metadata"
-          onTimeUpdate={(e) => marcar(e.currentTarget.currentTime)}
+          onTimeUpdate={(e) => { marcar(e.currentTarget.currentTime); anotarProgresso(e.currentTarget.currentTime, e.currentTarget.duration); }}
           onError={() => setFalhou(true)}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#000', objectFit: 'contain', opacity: started ? 1 : 0, pointerEvents: started ? 'auto' : 'none' }}
         />

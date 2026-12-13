@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import { arquivoNoFormato, MARCA, urlDoPost } from '@/lib/posts';
+import { registrarAtividade } from '@/app/(app)/registrar';
 
 async function baixar(url, nome) {
   const res = await fetch(url);
@@ -13,6 +14,7 @@ async function baixar(url, nome) {
   a.download = nome;
   a.click();
   URL.revokeObjectURL(href);
+  registrarAtividade('post_download', null, null);
 }
 
 async function compartilhar(url, nome) {
@@ -22,6 +24,7 @@ async function compartilhar(url, nome) {
   const file = new File([blob], nome, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     await navigator.share({ files: [file], title: 'Posta e marca :)', text: `Salva, posta e marca ${MARCA}` });
+    registrarAtividade('post_share', null, null);
     return true;
   }
   return false;
@@ -131,7 +134,7 @@ export default function PostsGrade({ grupos }) {
                 {copiado ? <span className="muted"> · copiado</span> : null}
               </p>
             </div>
-            <a className="btn btn-primary" href={`${grupo.zip}?formato=${formato}`} style={{ alignSelf: 'flex-start' }}>
+            <a className="btn btn-primary" href={`${grupo.zip}?formato=${formato}`} onClick={() => registrarAtividade('post_zip', grupo.aula, null)} style={{ alignSelf: 'flex-start' }}>
               <Icon name="download" size={18} color="#fff" />Baixar todos
             </a>
           </div>

@@ -37,7 +37,7 @@ export default async function ResumoPDF({ params }) {
       `}</style>
       <div className="no-print" style={{ width: '210mm', maxWidth: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <Link href={`/aulas/${num}`} className="btn btn-ghost"><Icon name="arrow" size={16} style={{ transform: 'rotate(180deg)' }} />Voltar para a aula</Link>
-        <PrintButton />
+        <PrintButton aula={num} />
       </div>
       <article className="pdf">
         <header className="navy" style={{ margin: '18px 18px 0', borderRadius: 26, padding: '34px 38px', display: 'flex', flexDirection: 'column', gap: 26, boxShadow: 'none' }}>
