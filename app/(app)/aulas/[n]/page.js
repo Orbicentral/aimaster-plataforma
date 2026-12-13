@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
 import AulaTabs from '@/components/AulaTabs';
 import Notas from '@/components/Notas';
-import Player from '@/components/Player';
+import Player, { ListaCapitulos, Reproducao } from '@/components/Player';
 import { exigirAluno, getAulas } from '@/lib/data';
 import { statusAula, diaCurto, hora, dataCurta, pad } from '@/lib/format';
 
@@ -72,9 +72,10 @@ export default async function AulaPage({ params }) {
   return (
     <>
       {nav}
+      <Reproducao>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
         <div style={{ flex: '999 1 540px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <Player videoId={conteudo?.video_youtube_id} capitulos={capitulos} status={st} meetUrl={aula.meet_url} inicio={`${diaCurto(aula.inicio)}, ${hora(aula.inicio)}`} />
+          <Player videoId={conteudo?.video_youtube_id} status={st} meetUrl={aula.meet_url} inicio={`${diaCurto(aula.inicio)}, ${hora(aula.inicio)}`} />
           <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: '1 1 380px' }}>
               <span className="kicker pink">Aula {pad(aula.numero)} · {dataCurta(aula.inicio)}</span>
@@ -94,17 +95,7 @@ export default async function AulaPage({ params }) {
           />
         </div>
         <aside style={{ flex: '1 1 290px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {capitulos.length ? (
-            <section className="glass" style={{ borderRadius: 24, padding: '20px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px 10px' }}><Icon name="list" size={17} color="var(--soft)" /><span className="kicker">Capítulos</span></div>
-              {capitulos.map((c, i) => (
-                <a key={i} href={`#t=${c.segundos || 0}`} data-seek={c.segundos || 0} className="capitulo" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px', borderRadius: 12, textDecoration: 'none', fontSize: 14, color: 'var(--navy)' }}>
-                  <span className="mono" style={{ fontSize: 12, color: 'var(--magenta)', minWidth: 44 }}>{c.tempo}</span>
-                  <span style={{ flex: 1 }}>{c.titulo}</span>
-                </a>
-              ))}
-            </section>
-          ) : null}
+          <ListaCapitulos capitulos={capitulos} />
           {tarefa ? (
             <section className="navy" style={{ borderRadius: 24, padding: 22, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: 'none' }}>
               <span className="kicker" style={{ fontSize: 10, color: 'var(--pink-soft)', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -117,6 +108,7 @@ export default async function AulaPage({ params }) {
           <Notas aula={aula.numero} inicial={nota?.texto || ''} />
         </aside>
       </div>
+      </Reproducao>
     </>
   );
 }
