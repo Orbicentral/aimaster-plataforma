@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import { MARCA, urlDoPost } from '@/lib/posts';
 
@@ -27,9 +27,26 @@ async function compartilhar(url, nome) {
   return false;
 }
 
-function BotaoPost({ post, aula }) {
+function Lightbox({ grupo, index, onClose, onIndex }) {
+  const post = grupo.posts[index];
+  const url = urlDoPost(grupo.aula, post.arquivo);
   const [aviso, setAviso] = useState('');
-  const url = urlDoPost(aula, post.arquivo);
+  const [toque, setToque] = useState(null);
+
+  useEffect(() => {
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    function tecla(e) {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') onIndex(1);
+      if (e.key === 'ArrowLeft') onIndex(-1);
+    }
+    window.addEventListener('keydown', tecla);
+    return () => {
+      document.body.style.overflow = anterior;
+      window.removeEventListener('keydown', tecla);
+    };
+  }, [onClose, onIndex]);
 
   async function salvarOuCompartilhar() {
     setAviso('');
@@ -43,20 +60,40 @@ function BotaoPost({ post, aula }) {
   }
 
   return (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-      <a className="btn btn-ghost" href={url} download={post.arquivo} style={{ height: 40, padding: '0 12px', fontSize: 13.5 }}>
-        <Icon name="download" size={16} color="#CB0269" />Baixar
-      </a>
-      <button type="button" className="btn btn-primary post-share" onClick={salvarOuCompartilhar} style={{ height: 40, padding: '0 12px', fontSize: 13.5 }}>
-        <Icon name="share" size={16} color="#fff" />Salvar ou compartilhar
-      </button>
-      {aviso ? <span className="muted" style={{ fontSize: 12.5 }}>{aviso}</span> : null}
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={post.alt}
+      onClick={onClose}
+      onTouchStart={(e) => setToque(e.changedTouches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (toque == null) return;
+        const dx = e.changedTouches[0].clientX - toque;
+        if (Math.abs(dx) > 48) onIndex(dx < 0 ? 1 : -1);
+        setToque(null);
+      }}>
+      <button type="button" className="lightbox-x" aria-label="Fechar" onClick={onClose}><Icon name="x" size={22} color="#fff" /></button>
+      <button type="button" className="lightbox-seta lightbox-antes" aria-label="Post anterior" onClick={(e) => { e.stopPropagation(); onIndex(-1); }}><Icon name="arrow" size={22} color="#fff" style={{ transform: 'rotate(180deg)' }} /></button>
+      <button type="button" className="lightbox-seta lightbox-depois" aria-label="Próximo post" onClick={(e) => { e.stopPropagation(); onIndex(1); }}><Icon name="arrow" size={22} color="#fff" /></button>
+      <figure onClick={(e) => e.stopPropagation()} style={{ width: 'min(520px, calc(100vw - 28px))', maxHeight: '100%', margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+        <img src={url} alt={post.alt} style={{ width: '100%', height: 'auto', maxHeight: 'calc(100vh - 200px)', objectFit: 'contain' }} />
+        <figcaption>
+          <span className="mono">{index + 1}/{grupo.posts.length}</span>
+          <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button type="button" className="btn btn-ghost-dark glass-dark" style={{ height: 42, padding: '0 14px' }} onClick={() => baixar(url, post.arquivo).catch(() => setAviso('Não foi possível baixar agora.'))}>
+              <Icon name="download" size={16} color="#fff" />Baixar
+            </button>
+            <button type="button" className="btn btn-primary post-share" style={{ height: 42, padding: '0 14px' }} onClick={salvarOuCompartilhar}>
+              <Icon name="share" size={16} color="#fff" />Salvar ou compartilhar
+            </button>
+          </span>
+          {aviso ? <span style={{ fontSize: 13 }}>{aviso}</span> : null}
+        </figcaption>
+      </figure>
     </div>
   );
 }
 
 export default function PostsGrade({ grupos }) {
   const [copiado, setCopiado] = useState(false);
+  const [aberto, setAberto] = useState(null);
 
   async function copiarMarca() {
     try {
@@ -66,10 +103,12 @@ export default function PostsGrade({ grupos }) {
     } catch { setCopiado(false); }
   }
 
+  const grupoAberto = aberto ? grupos.find((g) => g.aula === aberto.aula) : null;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       {grupos.map((grupo) => (
-        <section key={grupo.aula} aria-label={`Aula ${grupo.aula}`} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <section key={grupo.aula} aria-label={`Aula ${grupo.aula}`} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {grupos.length > 1 ? <span className="kicker pink">Aula {String(grupo.aula).padStart(2, '0')}</span> : null}
@@ -87,19 +126,26 @@ export default function PostsGrade({ grupos }) {
           </div>
           <div className="posts-grid">
             {grupo.posts.map((post, i) => (
-              <article key={post.arquivo} className="card" style={{ borderRadius: 22, padding: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <a href={urlDoPost(grupo.aula, post.arquivo)} target="_blank" rel="noreferrer" style={{ display: 'block', borderRadius: 16, overflow: 'hidden', lineHeight: 0 }}>
-                  <img src={urlDoPost(grupo.aula, post.arquivo)} alt={post.alt} width={1080} height={1350} style={{ width: '100%', height: 'auto', display: 'block' }} />
-                </a>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '0 4px' }}>
-                  <span className="mono muted" style={{ fontSize: 12 }}>{String(i + 1).padStart(2, '0')}</span>
-                </div>
-                <BotaoPost post={post} aula={grupo.aula} />
-              </article>
+              <button key={post.arquivo} type="button" className="post-tile" onClick={() => setAberto({ aula: grupo.aula, index: i })}>
+                <img src={urlDoPost(grupo.aula, post.arquivo)} alt={post.alt} width={1080} height={1350} />
+                <span className="post-hover" aria-hidden="true"><Icon name="max" size={28} color="#fff" /></span>
+              </button>
             ))}
           </div>
         </section>
       ))}
+      {grupoAberto && aberto ? (
+        <Lightbox
+          grupo={grupoAberto}
+          index={aberto.index}
+          onClose={() => setAberto(null)}
+          onIndex={(delta) => setAberto((atual) => {
+            if (!atual) return atual;
+            const n = grupoAberto.posts.length;
+            return { aula: atual.aula, index: (atual.index + delta + n) % n };
+          })}
+        />
+      ) : null}
     </div>
   );
 }

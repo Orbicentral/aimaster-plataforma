@@ -2,7 +2,7 @@ import {
   House, PlayCircle, Books, UserCircle, LockSimple, DownloadSimple, Check, Clock, CalendarBlank, VideoCamera,
   FileText, PuzzlePiece, MagnifyingGlass, ArrowRight, ChatCircleText, UploadSimple, Certificate, Target, Stack,
   Code, RocketLaunch, Bell, EnvelopeSimple, Key, PencilSimpleLine, ListBullets, ShieldCheck, Layout, Eye,
-  LinkSimple, Quotes, SpeakerHigh, CornersOut, ClosedCaptioning, Star, Notebook, WhatsappLogo, Lightbulb, UsersThree, Trash, Copy, ShareNetwork,
+  LinkSimple, Quotes, SpeakerHigh, CornersOut, ClosedCaptioning, Star, Notebook, WhatsappLogo, Lightbulb, UsersThree, Trash, Copy, ShareNetwork, X,
   Briefcase, User, Hourglass,
 } from '@phosphor-icons/react/dist/ssr';
 
@@ -14,7 +14,7 @@ const MAP = {
   key: Key, pen: PencilSimpleLine, list: ListBullets, shield: ShieldCheck, grid: Layout, eye: Eye, link: LinkSimple,
   quote: Quotes, volume: SpeakerHigh, max: CornersOut, cc: ClosedCaptioning, star: Star, notebook: Notebook,
   whatsapp: WhatsappLogo, idea: Lightbulb, users: UsersThree, trash: Trash, copy: Copy,
-  briefcase: Briefcase, person: User, hourglass: Hourglass, share: ShareNetwork,
+  briefcase: Briefcase, person: User, hourglass: Hourglass, share: ShareNetwork, x: X,
 };
 
 export default function Icon({ name, size = 18, color = 'currentColor', stroke = 1.6, style, label }) {

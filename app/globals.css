@@ -116,7 +116,7 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
   display: flex; flex-direction: column; gap: 26px; position: sticky; top: 20px; min-height: calc(100vh - 40px);
 }
 .sidenav .brand { display: flex; align-items: center; gap: 12px; padding: 0 6px; text-decoration: none; color: var(--navy); }
-.navlink { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 14px; border-radius: 12px; text-decoration: none; font-size: 14.5px; color: var(--soft); transition: background 0.15s, color 0.15s; }
+.navlink { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 14.5px; color: var(--soft); white-space: nowrap; transition: background 0.15s, color 0.15s; }
 .navlink:hover { color: var(--navy); background: rgba(255, 255, 255, 0.6); }
 .navlink.active { background: #fff; color: var(--navy); font-weight: 600; box-shadow: 0 1px 2px rgba(8, 22, 81, 0.06), 0 6px 16px -8px rgba(8, 22, 81, 0.18); }
 .navlink.active::after { content: ''; margin-left: auto; width: 6px; height: 6px; border-radius: 999px; background: var(--magenta); }
@@ -138,13 +138,39 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
 
 .prose p { margin: 0 0 12px; }
 
-.posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.posts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 -16px; }
+.post-tile { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #081651; cursor: pointer; overflow: hidden; aspect-ratio: 4 / 5; }
+.post-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.post-hover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 22, 81, .28); opacity: 0; transition: opacity .2s ease; }
 .post-share { display: none; }
 .marca-copy { border: 0; background: transparent; padding: 0; color: var(--magenta); font: inherit; font-weight: 700; cursor: pointer; }
 .marca-copy:hover { color: var(--navy); }
+@media (min-width: 760px) {
+  .posts-grid { grid-template-columns: repeat(3, 1fr); margin: 0 -44px; }
+}
+@media (min-width: 1280px) {
+  .posts-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (hover: hover) {
+  .post-tile:hover img { transform: scale(1.045); }
+  .post-tile:hover .post-hover { opacity: 1; }
+}
 @media (max-width: 760px) {
-  .posts-grid { grid-template-columns: 1fr; }
   .post-share { display: inline-flex; }
+}
+.lightbox { position: fixed; inset: 0; z-index: 40; background: rgba(5, 8, 28, .94); display: flex; align-items: center; justify-content: center; padding: 60px 16px 16px; box-sizing: border-box; overflow: hidden; }
+.lightbox figcaption { display: flex; flex-direction: column; align-items: center; gap: 10px; color: rgba(250, 250, 247, .72); font-size: 13px; }
+.lightbox-x, .lightbox-seta { position: absolute; border: 0; background: transparent; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.lightbox-x { top: 16px; right: 16px; width: 44px; height: 44px; }
+.lightbox-seta { top: 50%; width: 44px; height: 44px; border-radius: 999px; background: rgba(255, 255, 255, .1); }
+.lightbox-antes { left: 12px; }
+.lightbox-depois { right: 12px; }
+@media (max-width: 760px) {
+  .lightbox { padding: 52px 12px 16px; }
+  .lightbox img { max-height: calc(100dvh - 196px); }
+  .lightbox-seta { width: 36px; height: 36px; background: rgba(255, 255, 255, .14); }
+  .lightbox-antes { left: 4px; }
+  .lightbox-depois { right: 4px; }
 }
 
 .yt-host { position: absolute; inset: 0; }
@@ -160,8 +186,8 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
 .capitulo[aria-current='true'] { background: rgba(203, 2, 105, 0.1); font-weight: 600; }
 
 @media (max-width: 760px) {
-  .sidenav { position: static; max-width: none; min-height: 0; margin: 12px; flex-basis: 100%; }
-  .sidenav .navgroup { flex-direction: row !important; overflow-x: auto; }
+  .sidenav { position: static; max-width: calc(100vw - 24px); min-width: 0; min-height: 0; margin: 12px; flex-basis: 100%; overflow: hidden; }
+  .sidenav .navgroup { flex-direction: row !important; overflow-x: auto; min-width: 0; width: 100%; }
   .sidenav .navfoot { display: none !important; }
   .main { padding: 20px 16px 40px; }
   .page-title { font-size: 32px; }
