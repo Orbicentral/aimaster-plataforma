@@ -146,24 +146,21 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
 .eng-tip [role='tooltip'] { display: none; position: absolute; z-index: 5; left: 0; top: 28px; width: 280px; padding: 12px 14px; border-radius: 14px; background: var(--navy); color: #fafaf7; font-size: 13px; font-weight: 400; line-height: 1.45; }
 .eng-tip:hover [role='tooltip'], .eng-tip:focus-within [role='tooltip'] { display: block; }
 @media (max-width: 760px) { .eng-kpis { grid-template-columns: 1fr 1fr; } .eng-tip [role='tooltip'] { width: 220px; } }
-.posts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 -16px; }
-.post-tile { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #081651; cursor: pointer; overflow: hidden; aspect-ratio: 4 / 5; }
+.posts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 0; padding: 16px; background: var(--sand); border-radius: 24px; }
+.posts-grid.stories { grid-template-columns: repeat(2, 1fr); }
+.post-tile { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; overflow: visible; aspect-ratio: 4 / 5; box-shadow: 0 12px 28px -20px rgba(8, 22, 81, .55); transition: transform .25s ease; }
 .posts-grid.stories .post-tile { aspect-ratio: 9 / 16; }
-.post-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
-.post-hover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 22, 81, .28); opacity: 0; transition: opacity .2s ease; }
+.post-tile img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 0; }
+.post-hover { position: absolute; right: 8px; bottom: 8px; width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: rgba(8, 22, 81, .45); opacity: 0; transition: opacity .2s ease; pointer-events: none; }
 .post-share { display: none; }
 .marca-copy { border: 0; background: transparent; padding: 0; color: var(--magenta); font: inherit; font-weight: 700; cursor: pointer; }
 .marca-copy:hover { color: var(--navy); }
 @media (min-width: 760px) {
-  .posts-grid { grid-template-columns: repeat(3, 1fr); margin: 0 -44px; }
+  .posts-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 20px; }
   .posts-grid.stories { grid-template-columns: repeat(4, 1fr); }
 }
-@media (min-width: 1280px) {
-  .posts-grid { grid-template-columns: repeat(4, 1fr); }
-  .posts-grid.stories { grid-template-columns: repeat(6, 1fr); }
-}
 @media (hover: hover) {
-  .post-tile:hover img { transform: scale(1.045); }
+  .post-tile:hover { transform: translateY(-2px); }
   .post-tile:hover .post-hover { opacity: 1; }
 }
 @media (max-width: 760px) {

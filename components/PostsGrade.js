@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Icon from './Icon';
-import { arquivoNoFormato, MARCA, urlDoPost } from '@/lib/posts';
+import { arquivoNoFormato, MARCA, urlDoPost, urlMiniatura } from '@/lib/posts';
 import { registrarAtividade } from '@/app/(app)/registrar';
 
 async function baixar(url, nome) {
@@ -141,7 +141,7 @@ export default function PostsGrade({ grupos }) {
           <div className={formato === 'stories' ? 'posts-grid stories' : 'posts-grid'}>
             {grupo.posts.map((post, i) => (
               <button key={arquivoNoFormato(post, formato)} type="button" className="post-tile" onClick={() => setAberto({ aula: grupo.aula, index: i })}>
-                <img src={urlDoPost(grupo.aula, arquivoNoFormato(post, formato))} alt={post.alt} width={1080} height={formato === 'stories' ? 1920 : 1350} />
+                <img src={urlMiniatura(grupo.aula, arquivoNoFormato(post, formato))} alt={post.alt} width={1080} height={formato === 'stories' ? 1920 : 1350} />
                 <span className="post-hover" aria-hidden="true"><Icon name="max" size={28} color="#fff" /></span>
               </button>
             ))}
