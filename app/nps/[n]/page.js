@@ -15,7 +15,7 @@ export default async function Nps({ params }) {
   const { data: aula } = await supabase.rpc('am_aula_publica', { p_aula: num });
   if (!aula) notFound();
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px' }}>
+    <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px' }}>
       <div style={{ width: '100%', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 18 }}>
         <section className="navy" style={{ borderRadius: 28, padding: '30px 30px 28px', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Selo size={260} color="#FAFAF7" dot="#FF5AA8" className="watermark" style={{ position: 'absolute', right: -70, top: -70, opacity: 0.12 }} />

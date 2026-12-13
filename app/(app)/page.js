@@ -55,7 +55,7 @@ export default async function Inicio({ searchParams }) {
       {atual ? (
         <section aria-label="Aula disponível" className="navy" style={{ borderRadius: 30, padding: 40, display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'stretch' }}>
           <Selo size={400} color="#FAFAF7" dot="#FF5AA8" className="watermark" style={{ position: 'absolute', right: -90, top: -90, opacity: 0.09 }} />
-          <div style={{ position: 'relative', flex: '999 1 420px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div style={{ position: 'relative', flex: '999 1 420px', minWidth: 0, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: 18 }}>
             <span className="chip glass-dark" style={{ alignSelf: 'flex-start', height: 30, padding: '0 12px', fontWeight: 600, color: '#FAFAF7' }}>
               <span style={{ width: 8, height: 8, borderRadius: 999, background: '#FF5AA8', boxShadow: '0 0 0 4px rgba(255,90,168,.25)' }} />
               {chip}

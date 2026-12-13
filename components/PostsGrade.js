@@ -77,7 +77,7 @@ function Lightbox({ grupo, formato, index, onClose, onIndex }) {
       <button type="button" className="lightbox-seta lightbox-antes" aria-label="Post anterior" onClick={(e) => { e.stopPropagation(); onIndex(-1); }}><Icon name="arrow" size={22} color="#fff" style={{ transform: 'rotate(180deg)' }} /></button>
       <button type="button" className="lightbox-seta lightbox-depois" aria-label="Próximo post" onClick={(e) => { e.stopPropagation(); onIndex(1); }}><Icon name="arrow" size={22} color="#fff" /></button>
       <figure onClick={(e) => e.stopPropagation()} style={{ width: formato === 'stories' ? 'min(340px, calc(100vw - 28px))' : 'min(520px, calc(100vw - 28px))', maxHeight: '100%', margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-        <img src={url} alt={post.alt} style={{ width: '100%', height: 'auto', maxHeight: 'calc(100vh - 200px)', objectFit: 'contain' }} />
+        <img src={url} alt={post.alt} style={{ width: '100%', height: 'auto', maxHeight: 'calc(100dvh - 200px)', objectFit: 'contain' }} />
         <figcaption>
           <span className="mono">{index + 1}/{grupo.posts.length}</span>
           <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>

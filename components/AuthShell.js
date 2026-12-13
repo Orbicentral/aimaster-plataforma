@@ -3,7 +3,7 @@ import Selo, { Wordmark } from '@/components/Selo';
 
 export default function AuthShell({ children }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', minHeight: '100dvh', width: '100%' }}>
       <section className="navy auth-hero" style={{ flex: '1 1 520px', margin: 16, borderRadius: 32, padding: 48, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 40, minHeight: 520 }}>
         <Selo size={520} color="#FAFAF7" dot="#FF5AA8" className="watermark" style={{ position: 'absolute', right: -150, bottom: -150 }} />
         <span style={{ position: 'relative' }}><Wordmark size={30} /></span>

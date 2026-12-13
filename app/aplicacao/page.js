@@ -20,7 +20,7 @@ export default async function Aplicacao({ searchParams }) {
   const { data: aberta } = await supabase.rpc('am_aplicacao_aberta');
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 16px' }}>
+    <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 16px' }}>
       <div style={{ width: '100%', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 14 }}>
         <section className="navy" style={{ borderRadius: 24, padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <Selo size={200} color="#FAFAF7" dot="#FF5AA8" className="watermark" style={{ position: 'absolute', right: -60, top: -60, opacity: 0.1 }} />

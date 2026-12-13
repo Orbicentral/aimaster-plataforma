@@ -120,7 +120,7 @@ export default async function Admin({ searchParams }) {
               const v = funilMapa[k] || 0;
               const pct = funilBase ? Math.round((v / funilBase) * 100) : 0;
               return (
-                <div key={k} style={{ display: 'grid', gridTemplateColumns: '150px 1fr 70px', gap: 12, alignItems: 'center', fontSize: 13.5 }}>
+                <div key={k} className="funil-linha" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 150px) minmax(0, 1fr) auto', gap: 12, alignItems: 'center', fontSize: 13.5 }}>
                   <span>{t}</span>
                   <span style={{ height: 10, borderRadius: 999, background: 'rgba(8,22,81,.06)', overflow: 'hidden' }}>
                     <span style={{ display: 'block', height: '100%', width: `${pct}%`, background: 'var(--grad-progress)', borderRadius: 999 }} />
