@@ -8,6 +8,7 @@ const ITEMS = [
   { href: '/', label: 'Início', icon: 'home' },
   { href: '/aulas', label: 'Aulas', icon: 'play' },
   { href: '/biblioteca', label: 'Biblioteca', icon: 'library' },
+  { href: '/posts', label: 'Posta e marca :)', icon: 'share' },
   { href: '/meu-espaco', label: 'Meu espaço', icon: 'user' },
 ];
 

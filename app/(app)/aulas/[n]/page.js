@@ -9,6 +9,7 @@ import TarefaEntrega, { CartaoPasso } from '@/components/TarefaEntrega';
 import { exigirAluno, getAulas } from '@/lib/data';
 import { statusAula, diaCurto, hora, dataCurta, pad } from '@/lib/format';
 import { avisoEntrega } from '@/lib/tarefa';
+import { postsDaAula } from '@/lib/posts';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,9 +87,12 @@ export default async function AulaPage({ params, searchParams }) {
               <span className="kicker pink">Aula {pad(aula.numero)} · {dataCurta(aula.inicio)}</span>
               <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600, lineHeight: 1.15, letterSpacing: '-.015em' }}>{aula.titulo}</h1>
             </div>
-            {resumo ? (
-              <a href={`/resumo/${aula.numero}`} target="_blank" rel="noreferrer" className="btn btn-primary"><Icon name="download" size={18} color="#fff" stroke={1.9} />Resumo em PDF</a>
-            ) : null}
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              {postsDaAula(aula.numero) ? <Link href="/posts" className="btn btn-ghost"><Icon name="share" size={18} color="#CB0269" />Posta e marca :)</Link> : null}
+              {resumo ? (
+                <a href={`/resumo/${aula.numero}`} target="_blank" rel="noreferrer" className="btn btn-primary"><Icon name="download" size={18} color="#fff" stroke={1.9} />Resumo em PDF</a>
+              ) : null}
+            </div>
           </header>
           <AulaTabs
             aula={aula.numero}

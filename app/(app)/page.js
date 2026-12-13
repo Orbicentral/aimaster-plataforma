@@ -165,6 +165,14 @@ export default async function Inicio({ searchParams }) {
             <span className="kicker">Novo na biblioteca</span>
             <Link href="/biblioteca" style={{ fontSize: 13, fontWeight: 500, textDecoration: 'none' }}>Ver tudo</Link>
           </div>
+          <Link href="/posts" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 10, margin: '0 -10px', borderRadius: 14, textDecoration: 'none', color: 'var(--navy)', background: 'rgba(203,2,105,.06)' }}>
+            <span className="tile" style={{ width: 42, height: 42, borderRadius: 12, background: 'rgba(203,2,105,.1)', color: '#CB0269' }}><Icon name="share" size={19} /></span>
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+              <strong style={{ fontSize: 14 }}>Posta e marca :)</strong>
+              <span className="muted" style={{ fontSize: 12.5 }}>Frases da Aula 01 · story e feed</span>
+            </span>
+            <span className="muted" style={{ marginLeft: 'auto' }}><Icon name="arrow" size={16} /></span>
+          </Link>
           {materiais?.length ? materiais.map((m) => {
             const t = TIPO[m.tipo] || TIPO.tutorial;
             return (

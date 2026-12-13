@@ -116,7 +116,7 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
   display: flex; flex-direction: column; gap: 26px; position: sticky; top: 20px; min-height: calc(100vh - 40px);
 }
 .sidenav .brand { display: flex; align-items: center; gap: 12px; padding: 0 6px; text-decoration: none; color: var(--navy); }
-.navlink { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; font-size: 14.5px; color: var(--soft); transition: background 0.15s, color 0.15s; }
+.navlink { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 14px; border-radius: 12px; text-decoration: none; font-size: 14.5px; color: var(--soft); transition: background 0.15s, color 0.15s; }
 .navlink:hover { color: var(--navy); background: rgba(255, 255, 255, 0.6); }
 .navlink.active { background: #fff; color: var(--navy); font-weight: 600; box-shadow: 0 1px 2px rgba(8, 22, 81, 0.06), 0 6px 16px -8px rgba(8, 22, 81, 0.18); }
 .navlink.active::after { content: ''; margin-left: auto; width: 6px; height: 6px; border-radius: 999px; background: var(--magenta); }
@@ -137,6 +137,15 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
 .tile { width: 44px; height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
 .prose p { margin: 0 0 12px; }
+
+.posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.post-share { display: none; }
+.marca-copy { border: 0; background: transparent; padding: 0; color: var(--magenta); font: inherit; font-weight: 700; cursor: pointer; }
+.marca-copy:hover { color: var(--navy); }
+@media (max-width: 760px) {
+  .posts-grid { grid-template-columns: 1fr; }
+  .post-share { display: inline-flex; }
+}
 
 .yt-host { position: absolute; inset: 0; }
 .yt-host iframe { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border: 0; }
