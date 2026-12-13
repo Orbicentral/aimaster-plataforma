@@ -15,10 +15,10 @@ const RESUMO_SCHEMA = obj({
 
 const TOOLS = [
   { name: 'listar_aulas', description: 'Lista as 4 aulas com datas, link do Meet, vídeo, capítulos, status do resumo e tarefa.', inputSchema: obj({}) },
-  { name: 'salvar_aula', description: 'Atualiza dados de uma aula: link do Meet, vídeo do YouTube (id do vídeo não listado), capítulos, transcrição, datas.', inputSchema: obj({
+  { name: 'salvar_aula', description: 'Atualiza dados de uma aula: link do Meet, vídeo (YouTube não listado, drive:<id> ou mp4:https://…), capítulos, transcrição, datas.', inputSchema: obj({
     numero: { type: 'integer' }, titulo: { type: 'string' }, titulo_curto: { type: 'string' }, descricao: { type: 'string' }, entrega: { type: 'string' },
     inicio: { type: 'string', description: 'ISO 8601 com fuso, ex.: 2026-12-19T09:00:00-03:00' }, liberada_em: { type: 'string' }, meet_url: { type: 'string' },
-    video_youtube_id: { type: 'string', description: 'Só o id, ex.: dQw4w9WgXcQ' },
+    video_youtube_id: { type: 'string', description: 'Mesmo campo de sempre. YouTube não listado: só o id (dQw4w9WgXcQ), yt:<id> ou youtube:<id> — capítulos pulam com seekTo e acompanham o play. Drive: drive:<id do arquivo> — o preview recarrega em ?t=<segundos>s&autoplay=1 (não há API para acompanhar o capítulo durante a reprodução). MP4 direto (Supabase Storage, Vercel Blob ou Mux high.mp4): mp4:https://… video:https://… ou file:https://… — capítulos usam currentTime. A URL precisa aceitar Range.' },
     capitulos: { type: 'array', items: obj({ tempo: { type: 'string', description: 'mm:ss ou h:mm:ss' }, segundos: { type: 'integer' }, titulo: { type: 'string' } }, ['tempo', 'segundos', 'titulo']) },
     transcricao: { type: 'string', description: 'Transcrição completa, um parágrafo por linha.' },
   }, ['numero']) },
@@ -36,7 +36,7 @@ const TOOLS = [
 ];
 const NOMES = new Set(TOOLS.map((t) => t.name));
 
-const INSTRUCOES = 'Plataforma de alunos da Formação AI Master (aimaster.orbi.design). Fluxo pós-aula: 1) ler a transcrição no Tactiq; 2) salvar_aula com transcricao, capitulos e video_youtube_id; 3) publicar_resumo com frase, metodo, 3 conceitos, pontos, citacao e proximos_passos, em português, tom do Edu; 4) salvar_tarefa. Avaliação: link público /nps/<aula>; resultado com resultado_nps. Não invente fatos que não estão na transcrição.';
+const INSTRUCOES = 'Plataforma de alunos da Formação AI Master (aimaster.orbi.design). Fluxo pós-aula: 1) ler a transcrição no Tactiq; 2) salvar_aula com transcricao, capitulos e video_youtube_id; 3) publicar_resumo com frase, metodo, 3 conceitos, pontos, citacao e proximos_passos, em português, tom do Edu; 4) salvar_tarefa. Avaliação: link público /nps/<aula>; resultado com resultado_nps. Não invente fatos que não estão na transcrição. video_youtube_id: id do YouTube não listado (capítulos com seek), drive:<id> (preview com ?t=) ou mp4:https://… (arquivo direto).';
 
 const rpcRes = (id, result) => ({ jsonrpc: '2.0', id, result });
 const rpcErr = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });

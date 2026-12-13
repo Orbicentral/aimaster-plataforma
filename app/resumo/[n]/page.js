@@ -4,8 +4,12 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import ResumoView from '@/components/ResumoView';
 import PrintButton from '@/components/PrintButton';
+import ResumoVisual from '@/components/ResumoVisual';
+import { ClarityIdentidade } from '@/components/Clarity';
 import { exigirAluno, getAulas } from '@/lib/data';
 import { dataCurta, diaCurto, hora, pad } from '@/lib/format';
+import { resumoVisual } from '@/lib/resumos';
+import { idPublico } from '@/lib/idPublico';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
@@ -16,10 +20,19 @@ export async function generateMetadata({ params }) {
 export default async function ResumoPDF({ params }) {
   const { n } = await params;
   const num = parseInt(n, 10);
-  const { supabase } = await exigirAluno();
+  const { supabase, user, aluno } = await exigirAluno();
   const aulas = await getAulas();
   const aula = aulas.find((a) => a.numero === num);
   if (!aula) notFound();
+  const visual = resumoVisual(num);
+  if (visual) {
+    return (
+      <>
+        <ClarityIdentidade id={idPublico(user.id)} papel={aluno.papel} turma={aluno.turma} />
+        <ResumoVisual aula={num} visual={visual} />
+      </>
+    );
+  }
   const [{ data: resumo }, { data: tarefa }] = await Promise.all([
     supabase.from('am_resumos').select('conteudo').eq('aula', num).maybeSingle(),
     supabase.from('am_tarefas').select('titulo, prazo').eq('aula', num).maybeSingle(),
@@ -31,13 +44,14 @@ export default async function ResumoPDF({ params }) {
     <div className="pdf-wrap">
       <style>{`
         @page { size: A4; margin: 0; }
-        .pdf-wrap { padding: 32px 16px 64px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
-        .pdf { width: 210mm; min-height: 297mm; background: radial-gradient(520px 360px at 100% 100%, rgba(255,90,168,.1), transparent 62%), radial-gradient(520px 360px at 0% 60%, rgba(134,160,255,.12), transparent 62%), #FAFAF7; box-shadow: 0 30px 80px -40px rgba(8,22,81,.4); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .pdf-wrap { padding: 32px 16px 64px; display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 100%; box-sizing: border-box; }
+        .pdf, .no-print { width: min(210mm, 100%); max-width: 100%; box-sizing: border-box; }
+        .pdf { min-height: 297mm; background: radial-gradient(520px 360px at 100% 100%, rgba(255,90,168,.1), transparent 62%), radial-gradient(520px 360px at 0% 60%, rgba(134,160,255,.12), transparent 62%), #FAFAF7; box-shadow: 0 30px 80px -40px rgba(8,22,81,.4); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         @media print { .pdf-wrap { padding: 0; } .pdf { box-shadow: none; border-radius: 0; } body { background: #FAFAF7 !important; } }
       `}</style>
-      <div className="no-print" style={{ width: '210mm', maxWidth: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+      <div className="no-print" style={{ width: '100%', maxWidth: '210mm', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <Link href={`/aulas/${num}`} className="btn btn-ghost"><Icon name="arrow" size={16} style={{ transform: 'rotate(180deg)' }} />Voltar para a aula</Link>
-        <PrintButton />
+        <PrintButton aula={num} />
       </div>
       <article className="pdf">
         <header className="navy" style={{ margin: '18px 18px 0', borderRadius: 26, padding: '34px 38px', display: 'flex', flexDirection: 'column', gap: 26, boxShadow: 'none' }}>

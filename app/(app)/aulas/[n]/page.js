@@ -4,9 +4,14 @@ import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
 import AulaTabs from '@/components/AulaTabs';
 import Notas from '@/components/Notas';
-import Player from '@/components/Player';
+import Player, { ListaCapitulos, Reproducao } from '@/components/Player';
+import TarefaEntrega, { CartaoPasso } from '@/components/TarefaEntrega';
 import { exigirAluno, getAulas } from '@/lib/data';
 import { statusAula, diaCurto, hora, dataCurta, pad } from '@/lib/format';
+import { avisoEntrega } from '@/lib/tarefa';
+import { postsDaAula } from '@/lib/posts';
+import { apontarResumoVisual } from '@/lib/resumos';
+import TrackLink from '@/components/TrackLink';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,8 +20,10 @@ export async function generateMetadata({ params }) {
   return { title: `Aula ${pad(n)}` };
 }
 
-export default async function AulaPage({ params }) {
+export default async function AulaPage({ params, searchParams }) {
   const { n } = await params;
+  const sp = await searchParams;
+  const aviso = avisoEntrega(sp);
   const num = parseInt(n, 10);
   const { supabase } = await exigirAluno();
   const aulas = await getAulas();
@@ -57,66 +64,60 @@ export default async function AulaPage({ params }) {
   const [{ data: conteudo }, { data: resumo }, { data: tarefa }, { data: materiais }, { data: nota }, { data: entrega }] = await Promise.all([
     supabase.from('am_aula_conteudo').select('video_youtube_id, capitulos, transcricao').eq('aula', num).maybeSingle(),
     supabase.from('am_resumos').select('conteudo, atualizado_em').eq('aula', num).maybeSingle(),
-    supabase.from('am_tarefas').select('titulo, descricao, prazo').eq('aula', num).maybeSingle(),
+    supabase.from('am_tarefas').select('titulo, descricao, prazo, guia').eq('aula', num).maybeSingle(),
     supabase.from('am_materiais').select('id, tipo, titulo, url, meta').eq('aula', num).order('criado_em'),
     supabase.from('am_anotacoes').select('texto').eq('aula', num).maybeSingle(),
-    supabase.from('am_entregas').select('id').eq('aula', num).limit(1),
+    supabase.from('am_entregas').select('id, link, comentario, criado_em').eq('aula', num).order('criado_em', { ascending: false }).limit(1),
   ]);
   let transcricao = conteudo?.transcricao || null;
   if (!transcricao) {
     transcricao = await transcricaoArquivo(num);
   }
   const capitulos = conteudo?.capitulos || [];
-  const entregue = (entrega || []).length > 0;
+  const entregaAtual = entrega?.[0] || null;
+  const entregue = Boolean(entregaAtual);
 
   return (
     <>
       {nav}
+      <Reproducao>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
         <div style={{ flex: '999 1 540px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <Player videoId={conteudo?.video_youtube_id} capitulos={capitulos} status={st} meetUrl={aula.meet_url} inicio={`${diaCurto(aula.inicio)}, ${hora(aula.inicio)}`} />
+          <Player aula={aula.numero} videoId={conteudo?.video_youtube_id} status={st} meetUrl={aula.meet_url} inicio={`${diaCurto(aula.inicio)}, ${hora(aula.inicio)}`} />
           <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: '1 1 380px' }}>
               <span className="kicker pink">Aula {pad(aula.numero)} · {dataCurta(aula.inicio)}</span>
               <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600, lineHeight: 1.15, letterSpacing: '-.015em' }}>{aula.titulo}</h1>
             </div>
-            {resumo ? (
-              <a href={`/resumo/${aula.numero}`} target="_blank" rel="noreferrer" className="btn btn-primary"><Icon name="download" size={18} color="#fff" stroke={1.9} />Resumo em PDF</a>
-            ) : null}
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              {postsDaAula(aula.numero) ? <Link href="/posts" className="btn btn-ghost"><Icon name="share" size={18} color="#CB0269" />Posta e marca :)</Link> : null}
+              {resumo || aula.numero === 1 ? (
+                <TrackLink evento="resumo_abrir" aula={aula.numero} href={`/resumo/${aula.numero}`} className="btn btn-primary"><Icon name="download" size={18} color="#fff" stroke={1.9} />{aula.numero === 1 ? 'Resumo visual' : 'Resumo em PDF'}</TrackLink>
+              ) : null}
+            </div>
           </header>
           <AulaTabs
             aula={aula.numero}
             resumo={resumo?.conteudo || null}
             transcricao={transcricao}
             tarefa={tarefa}
-            materiais={materiais || []}
+            materiais={aula.numero === 1 ? apontarResumoVisual(materiais || []) : (materiais || [])}
             entregue={entregue}
+            abaInicial={sp?.aba === 'tarefa' ? 'tarefa' : 'resumo'}
+            tarefaPainel={tarefa ? <TarefaEntrega aula={aula.numero} tarefa={tarefa} entrega={entregaAtual} retorno="aula" aviso={aviso} completo embutida /> : null}
           />
         </div>
         <aside style={{ flex: '1 1 290px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {capitulos.length ? (
-            <section className="glass" style={{ borderRadius: 24, padding: '20px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px 10px' }}><Icon name="list" size={17} color="var(--soft)" /><span className="kicker">Capítulos</span></div>
-              {capitulos.map((c, i) => (
-                <a key={i} href={`#t=${c.segundos || 0}`} data-seek={c.segundos || 0} className="capitulo" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px', borderRadius: 12, textDecoration: 'none', fontSize: 14, color: 'var(--navy)' }}>
-                  <span className="mono" style={{ fontSize: 12, color: 'var(--magenta)', minWidth: 44 }}>{c.tempo}</span>
-                  <span style={{ flex: 1 }}>{c.titulo}</span>
-                </a>
-              ))}
-            </section>
-          ) : null}
+          <ListaCapitulos capitulos={capitulos} aula={aula.numero} />
           {tarefa ? (
-            <section className="navy" style={{ borderRadius: 24, padding: 22, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: 'none' }}>
-              <span className="kicker" style={{ fontSize: 10, color: 'var(--pink-soft)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Icon name={entregue ? 'check' : 'clock'} size={14} color="#FF8DC3" />{entregue ? 'Tarefa entregue' : tarefa.prazo ? `Entrega até ${diaCurto(tarefa.prazo)}` : 'Tarefa da aula'}
-              </span>
-              <strong style={{ fontSize: 17, lineHeight: 1.35 }}>{tarefa.titulo}</strong>
-              <Link href={`/meu-espaco?aula=${aula.numero}#entregar`} className="btn btn-primary" style={{ marginTop: 4 }}><Icon name="upload" size={17} color="#fff" stroke={1.9} />{entregue ? 'Ver ou reenviar' : 'Entregar'}</Link>
-            </section>
+            <div className="navy" style={{ borderRadius: 26, boxShadow: 'none' }}>
+              <CartaoPasso tarefa={tarefa} entrega={entregaAtual} href={`/aulas/${aula.numero}?aba=tarefa#entrega`} />
+            </div>
           ) : null}
           <Notas aula={aula.numero} inicial={nota?.texto || ''} />
         </aside>
       </div>
+      </Reproducao>
     </>
   );
 }

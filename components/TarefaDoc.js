@@ -18,7 +18,7 @@ export default function TarefaDoc({ t, num, prox }) {
       `}</style>
       <div className="no-print" style={{ width: '210mm', maxWidth: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <Link href={`/aulas/${num}`} className="btn btn-ghost"><Icon name="arrow" size={16} style={{ transform: 'rotate(180deg)' }} />Voltar para a aula</Link>
-        <PrintButton />
+        <PrintButton aula={num} />
       </div>
       <article className="pdf">
         <header className="navy pdf-head" style={{ margin: '18px 18px 0', borderRadius: 26, padding: '34px 38px', display: 'flex', flexDirection: 'column', gap: 18, boxShadow: 'none' }}>
@@ -33,7 +33,7 @@ export default function TarefaDoc({ t, num, prox }) {
             {g.objetivo ? <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.55, color: 'rgba(250,250,247,.8)', maxWidth: 560 }}>{g.objetivo}</p> : null}
           </div>
           <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
-            {[['O que entregar', g.entrega], ['Quanto tempo', g.tempo], ['Onde entregar', 'Plataforma → Meu espaço → Entregar']].filter((x) => x[1]).map(([k, v]) => (
+            {[['O que entregar', g.entrega], ['Quanto tempo', g.tempo], ['Onde entregar', 'Na página Início, na tarefa da aula']].filter((x) => x[1]).map(([k, v]) => (
               <div key={k} className="glass-dark" style={{ borderRadius: 14, padding: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span className="kicker" style={{ fontSize: 9.5, color: 'rgba(250,250,247,.6)' }}>{k}</span>
                 <span style={{ fontSize: 13, lineHeight: 1.4 }}>{v}</span>
@@ -90,7 +90,7 @@ export default function TarefaDoc({ t, num, prox }) {
 
           <section className="sec no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <Link href={`/kit/${num}`} className="btn btn-primary"><Icon name="puzzle" size={18} color="#fff" />Abrir o kit da aula (prompts, radar e conta)</Link>
-            <Link href={`/meu-espaco?aula=${num}#entregar`} className="btn btn-ghost"><Icon name="upload" size={18} />Entregar a tarefa</Link>
+            <Link href="/#tarefa" className="btn btn-ghost"><Icon name="upload" size={18} />Entregar a tarefa</Link>
           </section>
         </div>
         <footer style={{ margin: '18px 46px 0', padding: '16px 0 26px', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>

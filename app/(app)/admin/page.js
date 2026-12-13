@@ -1,15 +1,17 @@
 import { redirect } from 'next/navigation';
 import Icon from '@/components/Icon';
 import TopBar from '@/components/TopBar';
-import { exigirAluno } from '@/lib/data';
+import { exigirAluno, getAulas } from '@/lib/data';
 import { dataCurta } from '@/lib/format';
 import StatusAplicacao from '@/components/StatusAplicacao';
 import { adicionarAluno, trocarInscricao, trocarAplicacao, statusAplicacao, reenviarCrm } from './actions';
+import EngajamentoPainel from '@/components/EngajamentoPainel';
+import { montarEngajamento } from '@/lib/engajamento';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Alunos' };
 
-const MSG = { email: ['err', 'Nenhum e-mail válido.'], inscricao: ['ok', 'Inscrições atualizadas.'], aplicacao: ['ok', 'Aplicações atualizadas.'] };
+const MSG = { email: ['err', 'Nenhum e-mail válido.'], inscricao: ['ok', 'Inscrições atualizadas.'], aplicacao: ['ok', 'Aplicações atualizadas.'], presenca: ['ok', 'Presença da aula atualizada.'] };
 const CRM_ROTULO = { enviado: 'No Orbi Space', duplicado: 'Já estava no CRM', pendente: 'CRM pendente', erro: 'Erro no CRM' };
 const zapFmt = (z) => { const d = String(z || '').replace(/^55/, ''); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : z; };
 
@@ -17,6 +19,16 @@ export default async function Admin({ searchParams }) {
   const sp = await searchParams;
   const { supabase, aluno } = await exigirAluno();
   if (aluno.papel !== 'admin') redirect('/');
+  const aulasTodas = await getAulas();
+  const { data: bruto, error: engErro } = await supabase.rpc('am_admin_engajamento', { p_turma: '4' });
+  const painel = !engErro && bruto ? montarEngajamento({
+    alunos: bruto.alunos || [],
+    aulas: aulasTodas,
+    presencas: bruto.presencas || [],
+    entregas: bruto.entregas || [],
+    tarefas: bruto.tarefas || [],
+    atividades: bruto.atividades || [],
+  }) : null;
   const [{ data: alunos }, { data: nps }, { data: aberta }, { data: aplicacoes }, { data: aplicacaoAberta }] = await Promise.all([
     supabase.rpc('am_admin_alunos'),
     supabase.rpc('am_admin_nps'),
@@ -48,6 +60,9 @@ export default async function Admin({ searchParams }) {
     <>
       <TopBar kicker="Turma #4">Gestão de <em>alunos</em>.</TopBar>
       {msg ? <div className={`alert alert-${msg[0]}`} role="status">{msg[1]}</div> : null}
+      {painel ? <EngajamentoPainel painel={painel} aulas={aulasTodas.map((a) => ({ numero: a.numero }))} /> : (
+        <p className="muted">O painel de engajamento aparece depois de aplicar <span className="mono">supabase/007_engajamento.sql</span>.</p>
+      )}
 
       <div className="row" style={{ alignItems: 'stretch' }}>
         <section className="navy" style={{ flex: '1 1 320px', borderRadius: 26, padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -105,7 +120,7 @@ export default async function Admin({ searchParams }) {
               const v = funilMapa[k] || 0;
               const pct = funilBase ? Math.round((v / funilBase) * 100) : 0;
               return (
-                <div key={k} style={{ display: 'grid', gridTemplateColumns: '150px 1fr 70px', gap: 12, alignItems: 'center', fontSize: 13.5 }}>
+                <div key={k} className="funil-linha" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 150px) minmax(0, 1fr) auto', gap: 12, alignItems: 'center', fontSize: 13.5 }}>
                   <span>{t}</span>
                   <span style={{ height: 10, borderRadius: 999, background: 'rgba(8,22,81,.06)', overflow: 'hidden' }}>
                     <span style={{ display: 'block', height: '100%', width: `${pct}%`, background: 'var(--grad-progress)', borderRadius: 999 }} />

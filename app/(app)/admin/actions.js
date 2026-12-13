@@ -32,6 +32,42 @@ export async function statusAplicacao(formData) {
   revalidatePath('/admin');
 }
 
+async function exigirAdmin() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login');
+  const { data: eu } = await supabase.from('am_alunos').select('papel').maybeSingle();
+  if (eu?.papel !== 'admin') redirect('/');
+  return supabase;
+}
+
+export async function marcarPresenca(formData) {
+  const supabase = await exigirAdmin();
+  const email = String(formData.get('email') || '').trim().toLowerCase();
+  const aula = parseInt(formData.get('aula'), 10);
+  const presente = formData.get('presente') === 'true';
+  if (!email || !aula) redirect('/admin#engajamento');
+  await supabase.from('am_presencas').upsert({ email, aula, presente, fonte: 'manual', atualizado_em: new Date().toISOString() });
+  revalidatePath('/admin');
+  redirect('/admin#engajamento');
+}
+
+export async function importarPresencaMeet(formData) {
+  const supabase = await exigirAdmin();
+  const aula = parseInt(formData.get('aula'), 10);
+  let linhas = [];
+  try { linhas = JSON.parse(String(formData.get('linhas') || '[]')); } catch { linhas = []; }
+  if (!aula || !Array.isArray(linhas)) redirect('/admin#engajamento');
+  for (const linha of linhas) {
+    const email = String(linha.email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) continue;
+    const minutos = Number.isFinite(Number(linha.minutos)) ? Number(linha.minutos) : null;
+    await supabase.from('am_presencas').upsert({ email, aula, presente: true, minutos, fonte: 'meet', atualizado_em: new Date().toISOString() });
+  }
+  revalidatePath('/admin');
+  redirect('/admin?ok=presenca#engajamento');
+}
+
 export async function reenviarCrm() {
   const supabase = await createClient();
   const { error } = await supabase.rpc('am_admin_aplicacao_aberta', { p_aberta: null }); // só admin passa

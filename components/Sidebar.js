@@ -5,16 +5,20 @@ import { usePathname } from 'next/navigation';
 import Icon from './Icon';
 
 const ITEMS = [
-  { href: '/', label: 'Início', icon: 'home' },
-  { href: '/aulas', label: 'Aulas', icon: 'play' },
-  { href: '/biblioteca', label: 'Biblioteca', icon: 'library' },
-  { href: '/meu-espaco', label: 'Meu espaço', icon: 'user' },
+  { href: '/', label: 'Início', short: 'Início', icon: 'home' },
+  { href: '/aulas', label: 'Aulas', short: 'Aulas', icon: 'play' },
+  { href: '/biblioteca', label: 'Biblioteca', short: 'Biblioteca', icon: 'library' },
+  { href: '/posts', label: 'Posta e marca :)', short: 'Posts', icon: 'share' },
+  { href: '/meu-espaco', label: 'Meu espaço', short: 'Espaço', icon: 'user' },
 ];
 
 export default function Sidebar({ nome, turma, whatsapp, admin }) {
   const path = usePathname();
   const inicial = (nome || '?').trim().charAt(0).toUpperCase();
+  const itens = admin ? [...ITEMS, { href: '/admin', label: 'Alunos', short: 'Alunos', icon: 'users' }] : ITEMS;
+  const ativo = (href) => (href === '/' ? path === '/' : path.startsWith(href));
   return (
+    <>
     <nav aria-label="Menu principal" className="sidenav glass">
       <Link href="/" className="brand">
         <Selo size={52} />
@@ -23,16 +27,14 @@ export default function Sidebar({ nome, turma, whatsapp, admin }) {
           <span className="kicker" style={{ fontSize: 10 }}>Turma #{turma || '4'}</span>
         </span>
       </Link>
+      <a href="/sair" className="nav-sair">Sair</a>
       <div className="navgroup" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {(admin ? [...ITEMS, { href: '/admin', label: 'Alunos', icon: 'users' }] : ITEMS).map((it) => {
-          const active = it.href === '/' ? path === '/' : path.startsWith(it.href);
-          return (
-            <Link key={it.href} href={it.href} className={`navlink${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
-              <Icon name={it.icon} size={19} />
-              {it.label}
-            </Link>
-          );
-        })}
+        {itens.map((it) => (
+          <Link key={it.href} href={it.href} className={`navlink${ativo(it.href) ? ' active' : ''}`} aria-current={ativo(it.href) ? 'page' : undefined}>
+            <Icon name={it.icon} size={19} />
+            {it.label}
+          </Link>
+        ))}
       </div>
       <div className="navfoot" style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {whatsapp ? (
@@ -50,5 +52,14 @@ export default function Sidebar({ nome, turma, whatsapp, admin }) {
         </div>
       </div>
     </nav>
+    <nav className={`tabbar${admin ? ' admin' : ''}`} aria-label="Menu">
+      {itens.map((it) => (
+        <Link key={it.href} href={it.href} aria-current={ativo(it.href) ? 'page' : undefined}>
+          <Icon name={it.icon} size={20} />
+          <span>{it.short}</span>
+        </Link>
+      ))}
+    </nav>
+    </>
   );
 }
