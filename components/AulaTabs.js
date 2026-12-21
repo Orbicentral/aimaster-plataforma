@@ -5,6 +5,7 @@ import Icon from './Icon';
 import { registrarAtividade } from '@/app/(app)/registrar';
 import { track } from '@/lib/analytics';
 import ResumoView from './ResumoView';
+import { RESUMO_VISUAL } from '@/lib/resumos';
 
 const TIPO_ICONE = { skill: 'puzzle', tutorial: 'file', modelo: 'grid', video: 'play' };
 
@@ -40,8 +41,8 @@ export default function AulaTabs({ aula, resumo, transcricao, tarefa, materiais,
       <article id={`painel-${tab}`} role="tabpanel" className="card" style={{ borderRadius: 24, padding: 30 }}>
         {tab === 'resumo' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-            {aula === 1 ? (
-              <Link href="/resumo/1" data-track="resumo_abrir" onClick={() => track('resumo_abrir', { aula: 1 })} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600, textDecoration: 'none', alignSelf: 'flex-start' }}>
+            {RESUMO_VISUAL[aula] ? (
+              <Link href={"/resumo/" + aula} data-track="resumo_abrir" onClick={() => track('resumo_abrir', { aula })} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600, textDecoration: 'none', alignSelf: 'flex-start' }}>
                 Abrir o resumo visual <Icon name="arrow" size={16} />
               </Link>
             ) : null}

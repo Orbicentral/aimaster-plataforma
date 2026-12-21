@@ -10,7 +10,7 @@ import { exigirAluno, getAulas } from '@/lib/data';
 import { statusAula, diaCurto, hora, dataCurta, pad } from '@/lib/format';
 import { avisoEntrega } from '@/lib/tarefa';
 import { postsDaAula } from '@/lib/posts';
-import { apontarResumoVisual } from '@/lib/resumos';
+import { apontarResumoVisual, resumoVisual } from '@/lib/resumos';
 import TrackLink from '@/components/TrackLink';
 
 export const dynamic = 'force-dynamic';
@@ -91,8 +91,8 @@ export default async function AulaPage({ params, searchParams }) {
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               {postsDaAula(aula.numero) ? <Link href="/posts" className="btn btn-ghost"><Icon name="share" size={18} color="#CB0269" />Posta e marca :)</Link> : null}
-              {resumo || aula.numero === 1 ? (
-                <TrackLink evento="resumo_abrir" aula={aula.numero} href={`/resumo/${aula.numero}`} className="btn btn-primary"><Icon name="download" size={18} color="#fff" stroke={1.9} />{aula.numero === 1 ? 'Resumo visual' : 'Resumo em PDF'}</TrackLink>
+              {resumo || resumoVisual(aula.numero) ? (
+                <TrackLink evento="resumo_abrir" aula={aula.numero} href={`/resumo/${aula.numero}`} className="btn btn-primary"><Icon name="download" size={18} color="#fff" stroke={1.9} />{resumoVisual(aula.numero) ? 'Resumo visual' : 'Resumo em PDF'}</TrackLink>
               ) : null}
             </div>
           </header>
