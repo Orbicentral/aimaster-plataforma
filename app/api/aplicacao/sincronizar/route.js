@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { sincronizarCrm } from '@/lib/crm';
+import { sincronizarTudo } from '@/lib/crm';
+
+export const dynamic = 'force-dynamic';
 
 // Cron da Vercel (vercel.json) reenvia ao CRM o que ficou pendente ou com erro.
 export async function GET(req) {
@@ -8,5 +10,8 @@ export async function GET(req) {
   if (!validos.includes(auth)) {
     return NextResponse.json({ erro: 'sem permissao' }, { status: 401 });
   }
-  return NextResponse.json(await sincronizarCrm({ limite: 100 }));
+  const r = await sincronizarTudo({ limite: 100 });
+  const falhou = Boolean(r.aplicacoes?.erro || (r.indicacoes?.erro && !r.indicacoes?.ausente));
+  if (falhou) console.error('[crm] cron', r);
+  return NextResponse.json(r, { status: falhou ? 500 : 200 });
 }

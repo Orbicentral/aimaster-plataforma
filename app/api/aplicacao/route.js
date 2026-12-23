@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_KEY } from '@/lib/config';
 import { sincronizarCrm } from '@/lib/crm';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(req) {
   let b;
   try { b = await req.json(); } catch { return NextResponse.json({ erro: 'json' }, { status: 400 }); }
@@ -16,7 +18,18 @@ export async function POST(req) {
   });
   if (error) return NextResponse.json({ erro: error.message }, { status: 400 });
   // A pessoa recebe a confirmação na hora; o envio ao CRM roda depois da resposta.
-  // Se falhar, fica como "erro" e o cron / botão do admin reenvia.
-  if (data?.id) after(() => sincronizarCrm({ id: data.id, limite: 1 }));
+  // Se falhar, o motivo fica gravado e o cron / botão do admin reenvia.
+  if (data?.id) {
+    after(async () => {
+      try {
+        const r = await sincronizarCrm({ id: data.id, limite: 1 });
+        if (r?.erro) console.error('[crm] aplicação', data.id, r.erro);
+      } catch (e) {
+        console.error('[crm] after aplicação falhou', data.id, e);
+      }
+    });
+  } else {
+    console.error('[crm] am_aplicar não devolveu id', data);
+  }
   return NextResponse.json({ ok: true });
 }
