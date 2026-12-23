@@ -9,6 +9,7 @@ const ITEMS = [
   { href: '/aulas', label: 'Aulas', short: 'Aulas', icon: 'play' },
   { href: '/biblioteca', label: 'Biblioteca', short: 'Biblioteca', icon: 'library' },
   { href: '/posts', label: 'Posta e marca :)', short: 'Posts', icon: 'share' },
+  { href: '/indicacoes', label: 'Indicações', short: 'Indicar', icon: 'handshake' },
   { href: '/meu-espaco', label: 'Meu espaço', short: 'Espaço', icon: 'user' },
 ];
 

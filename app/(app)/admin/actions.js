@@ -75,5 +75,31 @@ export async function reenviarCrm() {
   const { sincronizarCrm } = await import('@/lib/crm');
   const r = await sincronizarCrm({ limite: 100 });
   revalidatePath('/admin');
-  redirect(`/admin?ok=crm&n=${(r.enviado || 0) + (r.duplicado || 0)}&e=${(r.erro || 0) + (r.pendente || 0)}#aplicacoes`);
+  const falhas = (typeof r.erro === 'number' ? r.erro : 1) + (r.pendente || 0);
+  redirect(`/admin?ok=crm&n=${(r.enviado || 0) + (r.duplicado || 0)}&e=${falhas}#aplicacoes`);
+}
+
+export async function statusIndicacao(formData) {
+  const supabase = await exigirAdmin();
+  await supabase.rpc('am_admin_indicacao_status', { p_id: formData.get('id'), p_status: formData.get('status') });
+  revalidatePath('/admin');
+}
+
+export async function pagamentoIndicacao(formData) {
+  const supabase = await exigirAdmin();
+  await supabase.rpc('am_admin_indicacao_pagamento', {
+    p_id: formData.get('id'),
+    p_status: formData.get('status'),
+    p_obs: String(formData.get('obs') || '').slice(0, 400) || null,
+  });
+  revalidatePath('/admin');
+}
+
+export async function reenviarIndicacoes() {
+  await exigirAdmin();
+  const { sincronizarIndicacoes } = await import('@/lib/crm');
+  const r = await sincronizarIndicacoes({ limite: 100 });
+  revalidatePath('/admin');
+  const falhas = (typeof r.erro === 'number' ? r.erro : 1) + (r.pendente || 0);
+  redirect(`/admin?ok=crmind&n=${(r.enviado || 0) + (r.duplicado || 0)}&e=${falhas}#indicacoes`);
 }

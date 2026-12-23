@@ -6,6 +6,7 @@ import { dataCurta } from '@/lib/format';
 import StatusAplicacao from '@/components/StatusAplicacao';
 import { adicionarAluno, trocarInscricao, trocarAplicacao, statusAplicacao, reenviarCrm } from './actions';
 import EngajamentoPainel from '@/components/EngajamentoPainel';
+import IndicacoesAdmin from '@/components/IndicacoesAdmin';
 import { montarEngajamento } from '@/lib/engajamento';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +37,7 @@ export default async function Admin({ searchParams }) {
     supabase.rpc('am_admin_aplicacoes_crm'),
     supabase.rpc('am_admin_aplicacao_aberta', { p_aberta: null }),
   ]);
+  const { data: indicacoes, error: indicErro } = await supabase.rpc('am_admin_indicacoes');
   const { data: funilDados } = await supabase.rpc('am_admin_funil', { p_dias: 30 });
   const funilMapa = Object.fromEntries((funilDados || []).map((x) => [x.evento, Number(x.sessoes)]));
   const funilBase = funilMapa.visitou || 0;
@@ -54,6 +56,8 @@ export default async function Admin({ searchParams }) {
   const ativos = lista.filter((a) => a.tem_conta).length;
   const msg = sp?.erro ? MSG[sp.erro] : sp?.ok === 'crm'
     ? (Number(sp.e) ? ['err', `${sp.n || 0} enviada(s) ao Orbi Space, ${sp.e} ainda com erro. Veja o motivo na lista.`] : ['ok', `${sp.n || 0} aplicação(ões) enviada(s) ao Orbi Space.`])
+    : sp?.ok === 'crmind'
+    ? (Number(sp.e) ? ['err', `${sp.n || 0} indicação(ões) enviada(s), ${sp.e} ainda com erro.`] : ['ok', `${sp.n || 0} indicação(ões) enviada(s).`])
     : sp?.ok ? (MSG[sp.ok] || ['ok', `${sp.ok} aluno(s) liberado(s).`]) : null;
 
   return (
@@ -138,6 +142,7 @@ export default async function Admin({ searchParams }) {
                 <span style={{ display: 'flex', flexDirection: 'column', flex: '1 1 220px', minWidth: 0 }}>
                   <strong style={{ fontSize: 14.5 }}>{a.nome}{a.empresario ? <span className="chip chip-pink" style={{ marginLeft: 8, height: 22 }}><Icon name="briefcase" size={12} />empresário</span> : null}</strong>
                   <span className="muted" style={{ fontSize: 12.5, overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.email}{a.origem ? ` · ${a.origem}` : ''}</span>
+                  {a.crm_erro ? <span style={{ fontSize: 12.5, color: '#9b0050' }}>{a.crm_erro}</span> : null}
                 </span>
                 <a className="chip" href={`https://wa.me/${a.whatsapp}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', background: 'rgba(63,207,142,.14)', color: '#0d6b43' }}>
                   <Icon name="whatsapp" size={14} />{zapFmt(a.whatsapp)}
@@ -152,6 +157,8 @@ export default async function Admin({ searchParams }) {
           </div>
         ) : <p className="muted">Nenhuma aplicação ainda.</p>}
       </section>
+
+      <IndicacoesAdmin lista={indicacoes} erro={indicErro} />
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
